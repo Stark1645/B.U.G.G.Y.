@@ -8,6 +8,7 @@ import webview
 
 _user32 = ctypes.windll.user32
 _gdi32 = ctypes.windll.gdi32
+_dwmapi = getattr(ctypes.windll, "dwmapi", None)
 
 _gdi32.CreateRoundRectRgn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
 _gdi32.CreateRoundRectRgn.restype = wintypes.HRGN
@@ -19,19 +20,37 @@ _user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, 
 _user32.SendMessageW.restype = ctypes.c_ssize_t
 _user32.ReleaseCapture.argtypes = []
 _user32.ReleaseCapture.restype = wintypes.BOOL
+if _dwmapi is not None and hasattr(_dwmapi, "DwmSetWindowAttribute"):
+    _dwmapi.DwmSetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
+    _dwmapi.DwmSetWindowAttribute.restype = ctypes.c_long
+
+
+class _MARGINS(ctypes.Structure):
+    _fields_ = [
+        ("cxLeftWidth", ctypes.c_int),
+        ("cxRightWidth", ctypes.c_int),
+        ("cyTopHeight", ctypes.c_int),
+        ("cyBottomHeight", ctypes.c_int),
+    ]
+
+
+if _dwmapi is not None and hasattr(_dwmapi, "DwmExtendFrameIntoClientArea"):
+    _dwmapi.DwmExtendFrameIntoClientArea.argtypes = [wintypes.HWND, ctypes.POINTER(_MARGINS)]
+    _dwmapi.DwmExtendFrameIntoClientArea.restype = ctypes.c_long
 
 _WINDOW_REF = None
 _PREV_WINDOW_STATE = None
 _PREV_BOUNDS = None
 _CURRENT_MODE = "fullscreen"
 
-_ISLAND_COMPACT_W = 456
-_ISLAND_COMPACT_H = 64
-_ISLAND_COMPACT_RADIUS = 32
+# Include 18px horizontal / 16px vertical transparent margin for anti-aliased outer cyan aura
+_ISLAND_COMPACT_W = 524
+_ISLAND_COMPACT_H = 100
+_ISLAND_COMPACT_RADIUS = 34
 
-_ISLAND_EXPANDED_W = 484
-_ISLAND_EXPANDED_H = 124
-_ISLAND_EXPANDED_RADIUS = 26
+_ISLAND_EXPANDED_W = 544
+_ISLAND_EXPANDED_H = 188
+_ISLAND_EXPANDED_RADIUS = 38
 
 _NORMAL_MIN_W = 640
 _NORMAL_MIN_H = 480
@@ -44,29 +63,142 @@ _SWP_SHOWWINDOW = 0x0040
 _SWP_FRAMECHANGED = 0x0020
 _WM_NCLBUTTONDOWN = 0x00A1
 _HTCAPTION = 2
+_DWMWA_NCRENDERING_POLICY = 2
+_DWMNCRP_DISABLED = 1
+_DWMNCRP_ENABLED = 2
+_DWMWA_WINDOW_CORNER_PREFERENCE = 33
+_DWMWCP_DEFAULT = 0
+_DWMWCP_DONOTROUND = 1
+_DWMWA_BORDER_COLOR = 34
+_DWMWA_COLOR_DEFAULT = 0xFFFFFFFF
+_DWMWA_COLOR_NONE = 0xFFFFFFFE
+_DWMWA_SYSTEMBACKDROP_TYPE = 38
+_DWMSBT_NONE = 1
+_DWMSBT_MAINWINDOW = 2
 
 
 def _run_on_ui_thread(win, callback):
     form = getattr(win, "native", None)
     if form is None:
         return
-    from System import Func, Type
+    from System import Action
 
     if form.InvokeRequired:
-        form.Invoke(Func[Type](callback))
+        form.Invoke(Action(callback))
     else:
         callback()
 
 
-def _apply_capsule_region(hwnd, phys_w: int, phys_h: int, phys_radius: int):
-    ellipse = max(2, int(phys_radius * 2))
-    rgn = _gdi32.CreateRoundRectRgn(0, 0, phys_w + 1, phys_h + 1, ellipse, ellipse)
-    if rgn:
-        _user32.SetWindowRgn(wintypes.HWND(hwnd), rgn, True)
+def _apply_capsule_region(form, phys_w: int, phys_h: int, phys_radius: int):
+    from System.Drawing import Region
+    from System.Drawing.Drawing2D import GraphicsPath
+
+    # Mirror the frontend SVG continuous 4-segment cubic Bezier capsule silhouette 1:1
+    w = float(max(16, phys_w))
+    h = float(max(16, phys_h))
+    is_compact = (w / h) > 5.0
+    cx1 = 0.445 if is_compact else 0.482
+    cy2 = 0.465 if is_compact else 0.488
+
+    gp = GraphicsPath()
+    gp.AddBezier(0.5 * w, 0.0, (0.5 + cx1) * w, 0.0, w, (0.5 - cy2) * h, w, 0.5 * h)
+    gp.AddBezier(w, 0.5 * h, w, (0.5 + cy2) * h, (0.5 + cx1) * w, h, 0.5 * w, h)
+    gp.AddBezier(0.5 * w, h, (0.5 - cx1) * w, h, 0.0, (0.5 + cy2) * h, 0.0, 0.5 * h)
+    gp.AddBezier(0.0, 0.5 * h, 0.0, (0.5 - cy2) * h, (0.5 - cx1) * w, 0.0, 0.5 * w, 0.0)
+    gp.CloseFigure()
+    form.Region = Region(gp)
 
 
-def _clear_window_region(hwnd):
+def _clear_window_region(form, hwnd):
+    form.Region = None
     _user32.SetWindowRgn(wintypes.HWND(hwnd), None, True)
+
+
+def _set_dwm_shadow(hwnd, enabled: bool):
+    if _dwmapi is None or not hasattr(_dwmapi, "DwmSetWindowAttribute"):
+        return
+    try:
+        policy = ctypes.c_int(_DWMNCRP_ENABLED if enabled else _DWMNCRP_DISABLED)
+        _dwmapi.DwmSetWindowAttribute(
+            wintypes.HWND(hwnd),
+            _DWMWA_NCRENDERING_POLICY,
+            ctypes.byref(policy),
+            ctypes.sizeof(policy),
+        )
+        if enabled:
+            backdrop = ctypes.c_int(_DWMSBT_MAINWINDOW)
+            corner = ctypes.c_int(_DWMWCP_DEFAULT)
+            border = ctypes.c_uint32(_DWMWA_COLOR_DEFAULT)
+        else:
+            # Windows 11 pywebview applies Mica backdrop (#202020) across the full
+            # rectangular window bounds even outside Form.Region; disable it in island mode.
+            backdrop = ctypes.c_int(_DWMSBT_NONE)
+            corner = ctypes.c_int(_DWMWCP_DONOTROUND)
+            border = ctypes.c_uint32(_DWMWA_COLOR_NONE)
+
+        for attr, val in (
+            (_DWMWA_SYSTEMBACKDROP_TYPE, backdrop),
+            (_DWMWA_WINDOW_CORNER_PREFERENCE, corner),
+            (_DWMWA_BORDER_COLOR, border),
+        ):
+            _dwmapi.DwmSetWindowAttribute(
+                wintypes.HWND(hwnd),
+                attr,
+                ctypes.byref(val),
+                ctypes.sizeof(val),
+            )
+    except Exception:
+        pass
+
+
+def _set_island_alpha_mode(form, enabled: bool):
+    """Toggle per-pixel DWM glass transparency for floating island vs opaque fullscreen chrome."""
+    try:
+        import System.Windows.Forms as WinForms
+        from System.Drawing import Color, ColorTranslator
+
+        hwnd = int(form.Handle.ToInt64())
+        _clear_window_region(form, hwnd)
+        _set_dwm_shadow(hwnd, enabled=not enabled)
+
+        if _dwmapi is not None and hasattr(_dwmapi, "DwmExtendFrameIntoClientArea"):
+            margin_val = -1 if enabled else 0
+            margins = _MARGINS(margin_val, margin_val, margin_val, margin_val)
+            _dwmapi.DwmExtendFrameIntoClientArea(wintypes.HWND(hwnd), ctypes.byref(margins))
+
+        # Keep WebView2's DefaultBackgroundColor = Color.Transparent (configured at creation
+        # via transparent=True) because mutating it at runtime stalls swapchain transparency;
+        # HTML/CSS provides the opaque dark backdrop in fullscreen mode.
+        # Note: On WinForms + DwmExtendFrameIntoClientArea(-1), Form.BackColor = Color.FromArgb(0,0,0,0)
+        # triggers a light (240,240,240) Control clear over dark apps, whereas Color.Black passes
+        # pure alpha=0 cleanly to DWM without any frosted box.
+        if enabled:
+            form.SetStyle(
+                WinForms.ControlStyles.SupportsTransparentBackColor
+                | WinForms.ControlStyles.AllPaintingInWmPaint
+                | WinForms.ControlStyles.UserPaint,
+                True,
+            )
+            form.BackColor = Color.Black
+            for idx in range(form.Controls.Count):
+                ctrl = form.Controls[idx]
+                try:
+                    ctrl.BackColor = Color.Black
+                except Exception:
+                    pass
+        else:
+            opaque_bg = ColorTranslator.FromHtml("#020B18")
+            form.BackColor = opaque_bg
+            for idx in range(form.Controls.Count):
+                ctrl = form.Controls[idx]
+                try:
+                    ctrl.BackColor = opaque_bg
+                except Exception:
+                    pass
+            if hasattr(form, "update_title_bar_theme"):
+                form.update_title_bar_theme()
+    except Exception as exc:
+        print(f"Alpha mode toggle error: {exc}")
 
 
 def _compute_island_geometry(form, logical_w: int, logical_h: int, preserve_x: bool = False):
@@ -84,13 +216,43 @@ def _compute_island_geometry(form, logical_w: int, logical_h: int, preserve_x: b
     if preserve_x and _CURRENT_MODE == "floating":
         center_x = form.Location.X + (form.Width // 2)
         x_phys = max(wa.X + 8, min(wa.X + wa.Width - phys_w - 8, center_x - (phys_w // 2)))
-        y_phys = max(wa.Y + 4, min(wa.Y + wa.Height - phys_h - 8, form.Location.Y))
+        y_phys = max(wa.Y + 2, min(wa.Y + wa.Height - phys_h - 8, form.Location.Y))
     else:
-        # Center directly below the top laptop webcam bezel
+        # Center directly below the top laptop webcam bezel (12px inner glow margin already buffers top)
         x_phys = wa.X + (wa.Width - phys_w) // 2
-        y_phys = wa.Y + int(8 * scale)
+        y_phys = wa.Y + int(2 * scale)
 
     return scale, phys_w, phys_h, x_phys, y_phys
+
+
+def _apply_island_layout(form, logical_w: int, logical_h: int, logical_r: int, preserve_x: bool):
+    from System.Drawing import Size
+    import System.Windows.Forms as WinForms
+
+    if form.WindowState != WinForms.FormWindowState.Normal:
+        form.WindowState = WinForms.FormWindowState.Normal
+
+    form.MinimumSize = Size(0, 0)
+    form.FormBorderStyle = getattr(WinForms.FormBorderStyle, "None")
+    hwnd = int(form.Handle.ToInt64())
+
+    scale, phys_w, phys_h, x_phys, y_phys = _compute_island_geometry(
+        form, logical_w, logical_h, preserve_x=preserve_x
+    )
+    _set_island_alpha_mode(form, enabled=True)
+    form.TopMost = True
+    form.SetBounds(x_phys, y_phys, phys_w, phys_h)
+    _user32.SetWindowPos(
+        wintypes.HWND(hwnd),
+        wintypes.HWND(_HWND_TOPMOST),
+        x_phys,
+        y_phys,
+        phys_w,
+        phys_h,
+        _SWP_SHOWWINDOW | _SWP_FRAMECHANGED,
+    )
+    form.Show()
+    form.Activate()
 
 
 class BuggyDesktopBridge:
@@ -127,33 +289,18 @@ class BuggyDesktopBridge:
                         else:
                             _PREV_BOUNDS = form.RestoreBounds
 
-                    # Must restore before changing borderless/minimum bounds on Windows
-                    if form.WindowState != WinForms.FormWindowState.Normal:
-                        form.WindowState = WinForms.FormWindowState.Normal
-
-                    form.MinimumSize = Size(0, 0)
-                    form.FormBorderStyle = getattr(WinForms.FormBorderStyle, "None")
-                    scale, phys_w, phys_h, x_phys, y_phys = _compute_island_geometry(
-                        form, _ISLAND_COMPACT_W, _ISLAND_COMPACT_H, preserve_x=False
+                    _apply_island_layout(
+                        form,
+                        _ISLAND_COMPACT_W,
+                        _ISLAND_COMPACT_H,
+                        _ISLAND_COMPACT_RADIUS,
+                        preserve_x=False,
                     )
-                    form.SetBounds(x_phys, y_phys, phys_w, phys_h)
-                    _apply_capsule_region(hwnd, phys_w, phys_h, int(_ISLAND_COMPACT_RADIUS * scale))
-                    form.TopMost = True
-                    _user32.SetWindowPos(
-                        wintypes.HWND(hwnd),
-                        wintypes.HWND(_HWND_TOPMOST),
-                        x_phys,
-                        y_phys,
-                        phys_w,
-                        phys_h,
-                        _SWP_SHOWWINDOW | _SWP_FRAMECHANGED,
-                    )
-                    form.Show()
-                    form.Activate()
                     _CURRENT_MODE = "floating"
 
                 elif mode == "fullscreen":
-                    _clear_window_region(hwnd)
+                    hwnd = int(form.Handle.ToInt64())
+                    _set_island_alpha_mode(form, enabled=False)
                     form.TopMost = False
                     _user32.SetWindowPos(
                         wintypes.HWND(hwnd),
@@ -199,29 +346,41 @@ class BuggyDesktopBridge:
                 form = getattr(win, "native", None)
                 if form is None or _CURRENT_MODE != "floating":
                     return
-                hwnd = int(form.Handle.ToInt64())
-                w = _ISLAND_EXPANDED_W if expanded else _ISLAND_COMPACT_W
-                h = _ISLAND_EXPANDED_H if expanded else _ISLAND_COMPACT_H
-                r = _ISLAND_EXPANDED_RADIUS if expanded else _ISLAND_COMPACT_RADIUS
-                scale, phys_w, phys_h, x_phys, y_phys = _compute_island_geometry(
-                    form, w, h, preserve_x=True
-                )
-                form.SetBounds(x_phys, y_phys, phys_w, phys_h)
-                _apply_capsule_region(hwnd, phys_w, phys_h, int(r * scale))
-                _user32.SetWindowPos(
-                    wintypes.HWND(hwnd),
-                    wintypes.HWND(_HWND_TOPMOST),
-                    x_phys,
-                    y_phys,
-                    phys_w,
-                    phys_h,
-                    _SWP_SHOWWINDOW,
+                _apply_island_layout(
+                    form,
+                    _ISLAND_EXPANDED_W if expanded else _ISLAND_COMPACT_W,
+                    _ISLAND_EXPANDED_H if expanded else _ISLAND_COMPACT_H,
+                    _ISLAND_EXPANDED_RADIUS if expanded else _ISLAND_COMPACT_RADIUS,
+                    preserve_x=True,
                 )
             except Exception as exc:
                 print(f"Island resize error: {exc}")
 
         threading.Thread(target=lambda: _run_on_ui_thread(win, _apply), daemon=True).start()
         return {"expanded": bool(expanded)}
+
+    def recenter_island(self, expanded: bool = False):
+        win = _WINDOW_REF
+        if not win:
+            return {"status": "no_window"}
+
+        def _apply():
+            try:
+                form = getattr(win, "native", None)
+                if form is None or _CURRENT_MODE != "floating":
+                    return
+                _apply_island_layout(
+                    form,
+                    _ISLAND_EXPANDED_W if expanded else _ISLAND_COMPACT_W,
+                    _ISLAND_EXPANDED_H if expanded else _ISLAND_COMPACT_H,
+                    _ISLAND_EXPANDED_RADIUS if expanded else _ISLAND_COMPACT_RADIUS,
+                    preserve_x=False,
+                )
+            except Exception as exc:
+                print(f"Island recenter error: {exc}")
+
+        threading.Thread(target=lambda: _run_on_ui_thread(win, _apply), daemon=True).start()
+        return {"recentered": True}
 
     def start_drag(self):
         win = _WINDOW_REF
@@ -283,6 +442,8 @@ def main():
         min_size=(640, 480),
         frameless=False,
         easy_drag=False,
+        shadow=False,
+        transparent=True,
         background_color="#020B18",
     )
     _WINDOW_REF = window

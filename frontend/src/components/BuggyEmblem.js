@@ -113,27 +113,27 @@ const BuggyEmblem = ({
     >
       <defs>
         <radialGradient id={helmetGradId} cx="48%" cy="22%" r="76%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="38%" stopColor="#E6F7FF" />
-          <stop offset="76%" stopColor="#A9E9FF" />
-          <stop offset="100%" stopColor={isError ? '#FDA4AF' : '#58D3FF'} />
+          <stop offset="0%" stopColor={isError ? '#FDA4AF' : '#A5F9FF'} stopOpacity="0.46" />
+          <stop offset="36%" stopColor={isError ? '#FB7185' : '#00A8FF'} stopOpacity="0.24" />
+          <stop offset="76%" stopColor={isError ? '#7F1D1D' : '#05336B'} stopOpacity="0.34" />
+          <stop offset="100%" stopColor={rimCyan} stopOpacity="0.62" />
         </radialGradient>
 
         <linearGradient id={helmetSheenId} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0%" stopColor="#D8FAFF" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#72F4FF" stopOpacity="0" />
         </linearGradient>
 
         <linearGradient id={earGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="55%" stopColor="#B8EEFF" />
-          <stop offset="100%" stopColor={rimCyan} />
+          <stop offset="0%" stopColor={isError ? '#FECDD3' : '#99F6FF'} stopOpacity="0.48" />
+          <stop offset="55%" stopColor={isError ? '#F43F5E' : '#008CFF'} stopOpacity="0.24" />
+          <stop offset="100%" stopColor={rimCyan} stopOpacity="0.58" />
         </linearGradient>
 
         <linearGradient id={visorGradId} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#020B17" />
-          <stop offset="58%" stopColor="#05162C" />
-          <stop offset="100%" stopColor="#071F3A" />
+          <stop offset="0%" stopColor="#020B17" stopOpacity="0.68" />
+          <stop offset="58%" stopColor="#041830" stopOpacity="0.54" />
+          <stop offset="100%" stopColor="#072547" stopOpacity="0.46" />
         </linearGradient>
 
         <radialGradient id={eyeGlowId} cx="50%" cy="50%" r="50%">
@@ -143,51 +143,53 @@ const BuggyEmblem = ({
         </radialGradient>
       </defs>
 
-      {/* Subtle Ambient Head Glow */}
+      {/* Soft Radial Feather Aura Integrating Mascot Into Energy Field */}
       <ellipse
         cx="100"
         cy="104"
-        rx="76"
-        ry="62"
+        rx="82"
+        ry="68"
         fill={rimCyan}
-        opacity={isListening || isThinking ? 0.18 : 0.1}
+        opacity={isListening || isThinking ? 0.14 : 0.08}
       />
 
-      {/* Left Side Earpiece Pod */}
+      {/* Left Side Holographic Earpiece Pod */}
       <path
         d="M 40 72 C 19 73, 14 89, 14 103 C 14 117, 19 133, 40 134 Z"
         fill={`url(#${earGradId})`}
         stroke={rimBright}
-        strokeWidth="3.5"
+        strokeWidth="2.8"
+        strokeOpacity="0.88"
         strokeLinejoin="round"
         className={isListening ? 'buggy-robot-ear-pulse' : undefined}
       />
       <path
         d="M 27 83 C 21 89, 20 96, 20 103 C 20 110, 21 117, 27 123"
         stroke={rimCyan}
-        strokeWidth="2.4"
+        strokeWidth="2.0"
         strokeLinecap="round"
-        opacity="0.85"
+        opacity="0.78"
       />
 
-      {/* Right Side Earpiece Pod */}
+      {/* Right Side Holographic Earpiece Pod */}
       <path
         d="M 160 72 C 181 73, 186 89, 186 103 C 186 117, 181 133, 160 134 Z"
         fill={`url(#${earGradId})`}
         stroke={rimBright}
-        strokeWidth="3.5"
+        strokeWidth="2.8"
+        strokeOpacity="0.88"
         strokeLinejoin="round"
         className={isListening ? 'buggy-robot-ear-pulse' : undefined}
       />
       <path
         d="M 173 83 C 179 89, 180 96, 180 103 C 180 110, 179 117, 173 123"
         stroke={rimCyan}
-        strokeWidth="2.4"
+        strokeWidth="2.0"
         strokeLinecap="round"
-        opacity="0.85"
+        opacity="0.78"
       />
 
-      {/* Rounded Glossy White-Cyan Robot Helmet Shell */}
+      {/* Translucent Holographic Cyan-Blue Robot Helmet Shell */}
       <rect
         x="34"
         y="40"
@@ -196,18 +198,30 @@ const BuggyEmblem = ({
         rx="58"
         fill={`url(#${helmetGradId})`}
         stroke={rimBright}
-        strokeWidth="3.2"
+        strokeWidth="2.8"
+        strokeOpacity="0.9"
+      />
+      <rect
+        x="38"
+        y="44"
+        width="124"
+        height="114"
+        rx="54"
+        fill="none"
+        stroke={rimCyan}
+        strokeWidth="1"
+        strokeOpacity="0.34"
       />
 
       {/* Top Crown Specular Sheen */}
       <path
-        d="M 62 56 C 78 46, 122 46, 138 56"
+        d="M 62 54 C 78 45, 122 45, 138 54"
         stroke={`url(#${helmetSheenId})`}
-        strokeWidth="5"
+        strokeWidth="3.6"
         strokeLinecap="round"
       />
 
-      {/* Dark Glassy Visor Screen */}
+      {/* Semi-Transparent Deep Visor Glass */}
       <rect
         x="48"
         y="58"
@@ -216,9 +230,16 @@ const BuggyEmblem = ({
         rx="32"
         fill={`url(#${visorGradId})`}
         stroke={rimCyan}
-        strokeWidth="2.2"
-        strokeOpacity="0.88"
+        strokeWidth="1.9"
+        strokeOpacity="0.72"
       />
+
+      {/* Subtle Holographic Visor Scanlines */}
+      <g stroke={rimBright} strokeOpacity="0.09" strokeWidth="1">
+        <line x1="56" y1="80" x2="144" y2="80" />
+        <line x1="54" y1="101" x2="146" y2="101" />
+        <line x1="58" y1="122" x2="142" y2="122" />
+      </g>
 
       {/* Subtle Diagonal Glass Reflection Inside Visor */}
       <path

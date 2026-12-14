@@ -43,10 +43,11 @@
   height: 100vh;
   background-color: var(--holo-bg);
   background-image:
-    radial-gradient(ellipse at 50% 44%, rgba(0, 140, 255, 0.14) 0%, rgba(2, 11, 24, 0.97) 72%),
-    linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(ellipse 68% 58% at 16% 52%, rgba(0, 175, 255, 0.18) 0%, rgba(8, 102, 224, 0.12) 42%, rgba(2, 11, 24, 0.96) 80%),
+    radial-gradient(ellipse at 50% 44%, rgba(0, 140, 255, 0.12) 0%, rgba(2, 11, 24, 0.98) 76%),
+    linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
   overflow: hidden;
   padding: 10px 14px;
   color: var(--text-primary);
@@ -65,7 +66,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: rgba(6, 20, 38, 0.42);
+  background: rgba(3, 14, 28, 0.24);
   animation: hud-entrance 0.4s ease-out;
 }
 
@@ -78,14 +79,13 @@
   overflow: hidden;
 }
 
-.cyber-bg-dot {
+.cyber-binary-dust-canvas {
   position: absolute;
-  border-radius: 50%;
-  background: var(--holo-cyan-light);
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.55);
-  opacity: 0.25;
-  will-change: transform, opacity;
-  animation: bg-float 16s ease-in-out infinite alternate;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
 .cyber-bg-scanline {
@@ -93,14 +93,12 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 229, 255, 0.22) 25%,
-    rgba(114, 244, 255, 0.45) 50%,
-    rgba(0, 229, 255, 0.22) 75%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(0, 229, 255, 0.22) 25%,
+      rgba(114, 244, 255, 0.45) 50%,
+      rgba(0, 229, 255, 0.22) 75%,
+      transparent 100%);
   opacity: 0;
   will-change: transform, opacity;
   animation: bg-scan-sweep 14s linear infinite;
@@ -494,9 +492,17 @@
   transition: width 0.5s ease;
 }
 
-.fill-cpu { background: linear-gradient(90deg, var(--holo-blue), var(--holo-cyan)); }
-.fill-ram { background: linear-gradient(90deg, var(--status-success), var(--holo-cyan)); }
-.fill-disk { background: linear-gradient(90deg, var(--holo-blue), var(--holo-cyan-light)); }
+.fill-cpu {
+  background: linear-gradient(90deg, var(--holo-blue), var(--holo-cyan));
+}
+
+.fill-ram {
+  background: linear-gradient(90deg, var(--status-success), var(--holo-cyan));
+}
+
+.fill-disk {
+  background: linear-gradient(90deg, var(--holo-blue), var(--holo-cyan-light));
+}
 
 /* Quick Actions 3x2 Grid */
 .quick-grid {
@@ -685,92 +691,26 @@
   height: 200px;
 }
 
-.cyber-energy-pulse {
+/* Volumetric 3D Holographic Blue Plasma Energy Sphere */
+.cyber-volumetric-sphere {
   position: absolute;
-  width: 224px;
-  height: 224px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  inset: -36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
-  animation: energy-pulse 3.2s ease-out infinite;
 }
 
-.cyber-ring {
+.cyber-volumetric-canvas-back {
   position: absolute;
-  border-radius: 50%;
+  z-index: 6;
   pointer-events: none;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.cyber-ring-outer {
-  width: 294px;
-  height: 294px;
-  border: 1px dashed rgba(0, 229, 255, 0.42);
-  animation: spin-clockwise 42s linear infinite;
-}
-
-.cyber-ring-arcs {
-  width: 264px;
-  height: 264px;
-  border: 3px solid transparent;
-  border-top: 3px solid var(--holo-cyan);
-  border-bottom: 3px solid var(--holo-blue);
-  box-shadow: 0 0 22px rgba(0, 229, 255, 0.38);
-  animation: spin-counter 18s linear infinite;
-}
-
-.cyber-ring-mid-blue {
-  width: 238px;
-  height: 238px;
-  border: 1.5px solid transparent;
-  border-left: 1.5px solid rgba(0, 140, 255, 0.72);
-  border-right: 1.5px solid rgba(0, 229, 255, 0.65);
-  animation: spin-clockwise 14s linear infinite;
-}
-
-.cyber-ring-inner-segmented {
-  width: 226px;
-  height: 226px;
-  border: 2px dashed rgba(0, 229, 255, 0.34);
-  animation: spin-counter 16s linear infinite;
-}
-
-.cyber-ring-inner-arc {
-  width: 214px;
-  height: 214px;
-  border: 1.5px solid rgba(114, 244, 255, 0.45);
-  border-left-color: transparent;
-  border-right-color: transparent;
-  animation: spin-counter 9s linear infinite;
-}
-
-.cyber-ring-inner-scanner {
+.cyber-volumetric-canvas-front {
   position: absolute;
-  width: 214px;
-  height: 214px;
-  border-radius: 50%;
+  z-index: 17;
   pointer-events: none;
-  animation: spin-clockwise 10s linear infinite;
-}
-
-.scanner-pip {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--holo-cyan-light);
-  box-shadow: 0 0 10px var(--holo-cyan);
-}
-
-.scanner-pip-a {
-  top: -3px;
-  left: calc(50% - 3px);
-}
-
-.scanner-pip-b {
-  bottom: -3px;
-  left: calc(50% - 3px);
-  opacity: 0.72;
 }
 
 .cyber-radar-sweep {
@@ -778,29 +718,10 @@
   width: 210px;
   height: 210px;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.35) 0deg, transparent 70deg, transparent 360deg);
+  background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.24) 0deg, transparent 70deg, transparent 360deg);
   animation: spin-clockwise 2s linear infinite;
   display: none;
-}
-
-/* Subtle Orbital Particles */
-.cyber-particles-orbit {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  animation: spin-clockwise 28s linear infinite;
-}
-
-.cyber-particle {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--holo-cyan-light);
-  box-shadow: 0 0 8px var(--holo-cyan);
-  opacity: 0.75;
-  animation: particle-twinkle 2.4s ease-in-out infinite alternate;
+  z-index: 9;
 }
 
 .cyber-radial-waves {
@@ -829,17 +750,23 @@
 
 .cyber-core-center {
   position: relative;
-  width: 170px;
-  height: 170px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 140, 255, 0.24) 0%, rgba(2, 11, 24, 0.92) 74%);
-  border: 1.5px solid rgba(0, 229, 255, 0.52);
+  width: 262px;
+  height: 278px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 15;
-  transition: transform 0.25s ease, box-shadow 0.3s ease;
+  transition: transform 0.25s ease;
+}
+
+.cyber-core-wrapper.compact .cyber-core-center {
+  width: 182px;
+  height: 194px;
 }
 
 .cyber-exec-badge {
@@ -861,16 +788,15 @@
 
 .cyber-core-center:hover {
   transform: scale(1.04);
-  box-shadow: 0 0 28px var(--holo-cyan-glow);
 }
 
 .cyber-core-aura {
   position: absolute;
-  inset: -6px;
+  inset: -34px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 229, 255, 0.16), transparent 70%);
+  background: radial-gradient(circle, rgba(0, 140, 255, 0.14) 0%, rgba(0, 140, 255, 0.04) 44%, transparent 70%);
   pointer-events: none;
-  transition: transform 0.1s ease, opacity 0.18s ease;
+  transition: transform 0.14s ease, opacity 0.2s ease;
 }
 
 /* Living Mascot Animation Layers */
@@ -919,81 +845,106 @@
   animation: eye-pulse 0.9s ease-in-out infinite alternate;
 }
 
-/* Visualizer States */
-.state-idle .cyber-core-center {
-  animation: idle-pulse 4s ease-in-out infinite;
+/* Swirling Holographic Genie Hero Animations */
+.buggy-genie-hero {
+  will-change: transform, filter;
+  transition: filter 0.25s ease, transform 0.14s ease;
+  overflow: visible;
 }
 
-.state-listening .cyber-ring-arcs {
-  animation: spin-counter 8s linear infinite;
-  box-shadow: 0 0 30px var(--holo-cyan);
+.genie-head-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-float 5.2s ease-in-out infinite;
 }
-.state-listening .cyber-ring-inner-segmented {
-  animation: spin-counter 8s linear infinite;
-  border-color: rgba(0, 229, 255, 0.56);
+
+.genie-happy .genie-head-group {
+  transform: scale(1.03) translateY(-2px);
 }
-.state-listening .cyber-ring-inner-scanner {
-  animation: spin-clockwise 6s linear infinite;
+
+.genie-ribbon-float-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: genie-sway-a 4.8s ease-in-out infinite alternate;
 }
+
+.genie-ribbon-float-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: genie-sway-b 5.6s ease-in-out infinite alternate;
+}
+
+.genie-reactor-spin-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-clockwise 10s linear infinite;
+}
+
+.genie-reactor-spin-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-counter-clockwise 14s linear infinite;
+}
+
+.genie-ring-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: genie-pedestal-pulse 4.5s ease-in-out infinite alternate;
+}
+
+.genie-orbit-arc {
+  animation: eye-pulse 3.4s ease-in-out infinite alternate;
+}
+
+.genie-state-thinking .genie-reactor-spin-cw,
+.genie-state-executing .genie-reactor-spin-cw {
+  animation-duration: 2.2s;
+}
+
+.genie-state-thinking .genie-reactor-spin-ccw,
+.genie-state-executing .genie-reactor-spin-ccw {
+  animation-duration: 3.2s;
+}
+
+.genie-state-speaking .genie-reactor-spin-cw,
+.genie-state-listening .genie-reactor-spin-cw {
+  animation-duration: 4.5s;
+}
+
+@keyframes genie-sway-a {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(-4px) rotate(-2.5deg); }
+}
+
+@keyframes genie-sway-b {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(3px) rotate(2deg); }
+}
+
+@keyframes genie-pedestal-pulse {
+  0% { stroke-opacity: 0.36; }
+  100% { stroke-opacity: 0.72; }
+}
+
+/* Visualizer States */
+.state-idle .cyber-core-center {
+  animation: none;
+}
+
 .state-listening .cyber-core-center {
-  box-shadow: 0 0 36px var(--holo-cyan-glow);
+  box-shadow: none;
 }
 
 .state-thinking .cyber-radar-sweep {
   display: block;
 }
-.state-thinking .cyber-ring-arcs {
-  animation: spin-counter 4s linear infinite;
-}
-.state-thinking .cyber-ring-inner-segmented {
-  animation: spin-counter 3.5s linear infinite;
-  border-color: rgba(0, 140, 255, 0.72);
-}
-.state-thinking .cyber-ring-inner-scanner {
-  animation: spin-clockwise 3.5s linear infinite;
-}
-.state-thinking .cyber-particles-orbit {
-  animation: spin-clockwise 7s linear infinite;
-}
-
-.state-executing .cyber-ring-arcs {
-  animation: spin-counter 3s linear infinite;
-  border-top-color: var(--holo-cyan-light);
-}
-.state-executing .cyber-ring-inner-segmented {
-  animation: spin-counter 2.8s linear infinite;
-  border-color: rgba(32, 229, 138, 0.55);
-}
-.state-executing .cyber-ring-inner-scanner {
-  animation: spin-clockwise 3s linear infinite;
-}
-.state-executing .scanner-pip {
-  background: var(--status-success);
-  box-shadow: 0 0 12px var(--status-success);
-}
 
 .state-speaking .cyber-core-center {
-  box-shadow: 0 0 38px rgba(0, 229, 255, 0.7);
-}
-.state-speaking .cyber-ring-inner-scanner {
-  animation: spin-clockwise 5s linear infinite;
+  box-shadow: none;
 }
 
-.state-error .cyber-ring-arcs {
-  border-top-color: var(--status-error);
-  border-bottom-color: var(--status-error);
-  box-shadow: 0 0 24px rgba(255, 69, 101, 0.6);
-}
-.state-error .cyber-ring-inner-segmented {
-  border-color: rgba(255, 69, 101, 0.55);
-}
-.state-error .scanner-pip {
-  background: var(--status-error);
-  box-shadow: 0 0 10px var(--status-error);
-}
 .state-error .cyber-core-center {
-  border-color: var(--status-error);
-  box-shadow: 0 0 30px rgba(255, 69, 101, 0.55);
+  box-shadow: none;
 }
 
 /* BUGGY Branding & Floor Disc */
@@ -1116,6 +1067,7 @@
 .cyber-activity-indicator.state-thinking .cyber-activity-state {
   color: var(--holo-blue);
 }
+
 .cyber-activity-indicator.state-thinking .cyber-activity-dot {
   background: var(--holo-blue);
   box-shadow: 0 0 8px var(--holo-blue);
@@ -1124,10 +1076,12 @@
 .cyber-activity-indicator.state-executing {
   border-color: rgba(32, 229, 138, 0.45);
 }
+
 .cyber-activity-indicator.state-executing .cyber-activity-dot {
   background: var(--status-success);
   box-shadow: 0 0 8px var(--status-success);
 }
+
 .cyber-activity-indicator.state-executing .cyber-activity-state {
   color: var(--status-success);
 }
@@ -1136,10 +1090,12 @@
   border-color: rgba(255, 69, 101, 0.55);
   background: rgba(45, 10, 22, 0.88);
 }
+
 .cyber-activity-indicator.state-error .cyber-activity-dot {
   background: var(--status-error);
   box-shadow: 0 0 8px var(--status-error);
 }
+
 .cyber-activity-indicator.state-error .cyber-activity-state {
   color: var(--status-error);
 }
@@ -1294,90 +1250,250 @@
 /* ANIMATIONS                                                */
 /* ========================================================= */
 @keyframes spin-clockwise {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes spin-counter {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes spin-counter-clockwise {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
 @keyframes idle-pulse {
-  0%, 100% { box-shadow: 0 0 18px rgba(0, 229, 255, 0.25); }
-  50% { box-shadow: 0 0 30px rgba(0, 140, 255, 0.45); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(0, 140, 255, 0.45);
+  }
 }
 
 @keyframes particle-twinkle {
-  from { opacity: 0.35; }
-  to { opacity: 0.95; }
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 0.95;
+  }
 }
 
 @keyframes energy-pulse {
-  0% { transform: scale(0.92); opacity: 0.55; }
-  70% { transform: scale(1.22); opacity: 0.08; }
-  100% { transform: scale(1.26); opacity: 0; }
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+
+  70% {
+    transform: scale(1.22);
+    opacity: 0.08;
+  }
+
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
 }
 
 @keyframes hud-entrance {
-  from { opacity: 0; transform: scale(0.992); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0.94;
+    transform: scale(0.996);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes bg-float {
-  0% { transform: translate3d(0px, 0px, 0); opacity: 0.16; }
-  50% { transform: translate3d(6px, -12px, 0); opacity: 0.42; }
-  100% { transform: translate3d(-4px, -22px, 0); opacity: 0.18; }
+  0% {
+    transform: translate3d(0px, 0px, 0);
+    opacity: 0.16;
+  }
+
+  50% {
+    transform: translate3d(6px, -12px, 0);
+    opacity: 0.42;
+  }
+
+  100% {
+    transform: translate3d(-4px, -22px, 0);
+    opacity: 0.18;
+  }
 }
 
 @keyframes bg-scan-sweep {
-  0% { transform: translateY(-10vh); opacity: 0; }
-  12% { opacity: 0.42; }
-  88% { opacity: 0.35; }
-  100% { transform: translateY(105vh); opacity: 0; }
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.42;
+  }
+
+  88% {
+    opacity: 0.35;
+  }
+
+  100% {
+    transform: translateY(105vh);
+    opacity: 0;
+  }
 }
 
 @keyframes mascot-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes mascot-alert {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-2px) scale(1.022); }
+
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+
+  50% {
+    transform: translateY(-2px) scale(1.022);
+  }
 }
 
 @keyframes mascot-think {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.028); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.028);
+  }
 }
 
 @keyframes mascot-exec {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-3px) scale(1.024); }
+
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+
+  50% {
+    transform: translateY(-3px) scale(1.024);
+  }
 }
 
 @keyframes mascot-error {
-  0%, 100% { transform: translateX(0px); }
-  25% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
+
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+
+  25% {
+    transform: translateX(-2px);
+  }
+
+  75% {
+    transform: translateX(2px);
+  }
 }
 
 @keyframes eye-pulse {
-  from { opacity: 0.16; }
-  to { opacity: 0.52; }
+  from {
+    opacity: 0.16;
+  }
+
+  to {
+    opacity: 0.52;
+  }
 }
 
 @keyframes robot-blink {
-  0%, 44%, 50%, 92%, 100% { transform: scaleY(1); }
-  47% { transform: scaleY(0.1); }
-  95% { transform: scaleY(0.1); }
+
+  0%,
+  44%,
+  50%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  47% {
+    transform: scaleY(0.1);
+  }
+
+  95% {
+    transform: scaleY(0.1);
+  }
 }
 
 @keyframes robot-eyes-scan {
-  0%, 100% { transform: translate(0px, 0px); }
-  30% { transform: translate(-4px, -2px); }
-  70% { transform: translate(4px, -2px); }
+
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+
+  30% {
+    transform: translate(-4px, -2px);
+  }
+
+  70% {
+    transform: translate(4px, -2px);
+  }
+}
+
+@keyframes plane-wobble-a {
+  0% {
+    transform: rotateX(58deg) rotateY(-28deg) translate3d(4px, -3px, 0);
+  }
+
+  100% {
+    transform: rotateX(48deg) rotateY(-14deg) translate3d(-3px, 4px, 0);
+  }
+}
+
+@keyframes plane-wobble-b {
+  0% {
+    transform: rotateX(-52deg) rotateY(36deg) translate3d(-5px, 4px, 0);
+  }
+
+  100% {
+    transform: rotateX(-62deg) rotateY(22deg) translate3d(4px, -2px, 0);
+  }
 }
 
 /* ========================================================= */
@@ -1516,8 +1632,13 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* ========================================================= */
@@ -1525,109 +1646,305 @@
 /* ========================================================= */
 /* FLOATING DYNAMIC ISLAND CAPSULE HUD                       */
 /* ========================================================= */
+html.holo-transparent-root,
+body.holo-transparent-root,
+html:has(.holo-island-shell.desktop-native),
+body:has(.holo-island-shell.desktop-native) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
 .holo-floating-stage {
   width: 100vw;
   height: 100vh;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  background: var(--holo-bg);
+  background: radial-gradient(ellipse at 50% 0%, rgba(8, 124, 255, 0.14), #020B19 68%);
   overflow: hidden;
   padding: 0;
   user-select: none;
 }
 
+.holo-floating-stage:has(.holo-island-shell.desktop-native) {
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  padding: 16px 18px;
+}
+
 .holo-island-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: radial-gradient(circle at 16% 50%, rgba(0, 140, 255, 0.22), rgba(2, 11, 24, 0.98) 68%);
-  border: 1.5px solid rgba(0, 229, 255, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(114, 244, 255, 0.16),
-    inset 0 0 18px rgba(0, 140, 255, 0.12),
-    0 8px 28px rgba(0, 0, 0, 0.72),
-    0 0 20px rgba(0, 229, 255, 0.24);
-  overflow: hidden;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  overflow: visible;
+  transition:
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease;
 }
 
 .holo-island-shell.desktop-native {
-  width: 100%;
-  height: 100%;
-  border-radius: 32px;
+  width: 488px;
+  height: 68px;
+  flex-shrink: 0;
+  filter:
+    drop-shadow(0 0 7px rgba(0, 229, 255, 0.34)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.48));
 }
 
 .holo-island-shell.desktop-native.expanded {
-  border-radius: 26px;
+  width: 508px;
+  height: 156px;
+  justify-content: flex-start;
+}
+
+.holo-island-shell.desktop-native.state-listening {
+  filter:
+    drop-shadow(0 0 9px rgba(0, 229, 255, 0.52)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
+}
+
+.holo-island-shell.desktop-native.state-speaking {
+  filter:
+    drop-shadow(0 0 8px rgba(0, 229, 255, 0.44)) drop-shadow(0 2px 10px rgba(8, 124, 255, 0.34));
+}
+
+.holo-island-shell.desktop-native.state-thinking,
+.holo-island-shell.desktop-native.state-executing {
+  filter:
+    drop-shadow(0 0 8px rgba(8, 124, 255, 0.45)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
+}
+
+.holo-island-shell.desktop-native.state-error {
+  filter:
+    drop-shadow(0 0 8px rgba(255, 49, 91, 0.44)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
 }
 
 .holo-island-shell.browser-preview {
-  margin-top: 10px;
-  width: 456px;
-  border-radius: 32px;
+  margin-top: 12px;
+  width: min(488px, calc(100vw - 24px));
+  height: 68px;
+  backdrop-filter: blur(12px);
+  filter:
+    drop-shadow(0 0 18px rgba(0, 229, 255, 0.24)) drop-shadow(0 10px 28px rgba(2, 11, 25, 0.85));
 }
 
 .holo-island-shell.browser-preview.expanded {
-  width: 484px;
-  border-radius: 26px;
+  width: min(508px, calc(100vw - 24px));
+  height: 156px;
+  justify-content: flex-start;
 }
 
-.holo-island-shell.state-listening {
-  border-color: var(--holo-cyan);
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+.holo-island-shell.browser-preview.state-listening {
+  filter:
+    drop-shadow(0 0 24px rgba(0, 229, 255, 0.42)) drop-shadow(0 10px 30px rgba(2, 11, 25, 0.88));
 }
 
-.holo-island-shell.state-thinking {
-  border-color: var(--holo-blue);
-  box-shadow: 0 0 22px rgba(0, 140, 255, 0.44);
+.holo-island-shell.browser-preview.state-speaking {
+  filter:
+    drop-shadow(0 0 22px rgba(0, 229, 255, 0.36)) drop-shadow(0 10px 30px rgba(8, 124, 255, 0.28));
 }
 
-.holo-island-shell.state-executing {
-  border-color: var(--status-success);
-  box-shadow: 0 0 22px rgba(32, 229, 138, 0.38);
+.holo-island-shell.browser-preview.state-thinking,
+.holo-island-shell.browser-preview.state-executing {
+  filter:
+    drop-shadow(0 0 22px rgba(8, 124, 255, 0.38)) drop-shadow(0 10px 30px rgba(2, 11, 25, 0.88));
 }
 
-.holo-island-shell.state-error {
-  border-color: var(--status-error);
-  box-shadow: 0 0 22px rgba(255, 69, 101, 0.45);
+.holo-island-shell.browser-preview.state-error {
+  filter:
+    drop-shadow(0 0 20px rgba(255, 49, 91, 0.36)) drop-shadow(0 10px 28px rgba(2, 11, 25, 0.88));
 }
 
+/* Continuous SVG Organic Bezier Shell & Animated Energy Layers */
+.holo-island-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.holo-capsule-breathe {
+  will-change: opacity;
+  animation: island-capsule-breathe 5.4s ease-in-out infinite;
+}
+
+.holo-capsule-energy-flow {
+  will-change: stroke-dashoffset, opacity;
+  animation: island-perimeter-flow 10.5s linear infinite;
+}
+
+.holo-island-shell.state-listening .holo-capsule-energy-flow {
+  animation-duration: 5.2s;
+}
+
+.holo-island-shell.state-thinking .holo-capsule-energy-flow,
+.holo-island-shell.state-executing .holo-capsule-energy-flow {
+  animation-duration: 3.6s;
+}
+
+.holo-island-shell.state-speaking .holo-capsule-energy-flow {
+  animation-duration: 4.5s;
+}
+
+.holo-bottom-wave {
+  will-change: transform, opacity;
+}
+
+.holo-bottom-wave.wave-a {
+  animation: island-wave-drift-a 7.5s linear infinite;
+}
+
+.holo-bottom-wave.wave-b {
+  animation: island-wave-drift-b 11.5s linear infinite reverse;
+}
+
+.holo-bottom-wave.wave-c {
+  animation: island-wave-drift-c 5.4s linear infinite;
+}
+
+.holo-island-shell.state-speaking .holo-bottom-waves,
+.holo-island-shell.state-listening .holo-bottom-waves {
+  opacity: 1;
+}
+
+/* Main Capsule Horizontal Content Row */
 .holo-island-pill-row {
-  height: 62px;
+  position: relative;
+  z-index: 2;
+  height: 68px;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px 0 8px;
+  gap: 12px;
+  padding: 0 18px 0 15px;
   cursor: grab;
   flex-shrink: 0;
+}
+
+.holo-island-shell.expanded .holo-island-pill-row {
+  height: 52px;
+  margin-top: 12px;
+  padding: 0 26px 0 24px;
 }
 
 .holo-island-pill-row:active {
   cursor: grabbing;
 }
 
+/* Arc Reactor Emblem Core */
 .holo-island-orb-btn {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 229, 255, 0.38);
-  background: rgba(6, 20, 38, 0.9);
+  border: none;
+  background: transparent;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .holo-island-orb-btn:hover {
-  transform: scale(1.06);
-  box-shadow: 0 0 14px var(--holo-cyan-glow);
+  transform: scale(1.07);
 }
 
+.holo-reactor-atmo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(0, 229, 255, 0.28) 0%,
+      rgba(8, 124, 255, 0.14) 52%,
+      transparent 74%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: island-reactor-pulse 4.2s ease-in-out infinite;
+}
+
+.holo-island-shell.state-listening .holo-reactor-atmo {
+  background: radial-gradient(circle,
+      rgba(0, 229, 255, 0.48) 0%,
+      rgba(165, 243, 255, 0.24) 48%,
+      transparent 76%);
+  animation-duration: 2.0s;
+}
+
+.holo-island-shell.state-speaking .holo-reactor-atmo {
+  animation-duration: 1.2s;
+}
+
+.holo-reactor-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.holo-island-shell.state-listening .holo-reactor-ripple {
+  animation: island-reactor-ripple 2.1s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+}
+
+.holo-island-shell.state-speaking .holo-reactor-ripple {
+  animation: island-reactor-ripple 1.6s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+}
+
+.holo-reactor-rings {
+  position: absolute;
+  inset: -5px;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  transition: transform 0.12s ease-out;
+}
+
+.holo-reactor-ring-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: island-reactor-pulse 4.8s ease-in-out infinite;
+}
+
+.holo-reactor-ring-rotator {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-clockwise 8.5s linear infinite;
+}
+
+.holo-reactor-ring-counter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-counter-clockwise 13s linear infinite;
+}
+
+.holo-island-shell.state-thinking .holo-reactor-ring-rotator,
+.holo-island-shell.state-executing .holo-reactor-ring-rotator {
+  animation-duration: 2.2s;
+}
+
+.holo-island-shell.state-thinking .holo-reactor-ring-counter,
+.holo-island-shell.state-executing .holo-reactor-ring-counter {
+  animation-duration: 3.4s;
+}
+
+.holo-island-shell.state-listening .holo-reactor-ring-rotator,
+.holo-island-shell.state-speaking .holo-reactor-ring-rotator {
+  animation-duration: 4.5s;
+}
+
+/* Status Text & Living Voice Visualizer */
 .holo-island-center {
   flex: 1;
   min-width: 0;
@@ -1641,21 +1958,22 @@
 .holo-island-top-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .holo-island-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--holo-cyan);
-  box-shadow: 0 0 8px var(--holo-cyan);
+  background: #00E5FF;
+  box-shadow: 0 0 8px #00E5FF;
   flex-shrink: 0;
+  animation: island-reactor-pulse 3.2s ease-in-out infinite;
 }
 
 .holo-island-dot.state-thinking {
-  background: var(--holo-blue);
-  box-shadow: 0 0 8px var(--holo-blue);
+  background: #087CFF;
+  box-shadow: 0 0 8px #087CFF;
 }
 
 .holo-island-dot.state-executing {
@@ -1664,17 +1982,22 @@
 }
 
 .holo-island-dot.state-error {
-  background: var(--status-error);
-  box-shadow: 0 0 8px var(--status-error);
+  background: #FF315B;
+  box-shadow: 0 0 8px #FF315B;
 }
 
 .holo-island-label {
   font-family: var(--holo-font-mono);
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  color: var(--holo-cyan);
+  letter-spacing: 0.9px;
+  color: #00E5FF;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
   white-space: nowrap;
+}
+
+.holo-island-shell.state-thinking .holo-island-label {
+  color: #A5F3FF;
 }
 
 .holo-island-shell.state-executing .holo-island-label {
@@ -1682,122 +2005,331 @@
 }
 
 .holo-island-shell.state-error .holo-island-label {
-  color: var(--status-error);
+  color: #FF315B;
 }
 
 .holo-island-wave {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 14px;
-  margin-left: 2px;
+  gap: 2.5px;
+  height: 16px;
+  margin-left: 4px;
 }
 
-.holo-island-wave span {
-  width: 2px;
-  border-radius: 2px;
-  background: var(--holo-cyan-light);
-  opacity: 0.85;
-  transition: height 0.08s ease;
+.holo-wave-bar {
+  width: 2.2px;
+  height: 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #A5F3FF 0%, #00E5FF 55%, #087CFF 100%);
+  transform-origin: center;
+  transform: scaleY(var(--bar-scale, 0.45));
+  opacity: 0.72;
+  will-change: transform, opacity;
+  transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.holo-island-wave.calm .holo-wave-bar {
+  animation: island-wave-breathe var(--bar-dur, 2.2s) ease-in-out var(--bar-delay, 0s) infinite;
+}
+
+.holo-island-wave.processing .holo-wave-bar {
+  background: linear-gradient(180deg, #A5F3FF 0%, #087CFF 100%);
+  animation: island-wave-process 1.15s ease-in-out var(--proc-delay, 0s) infinite;
+}
+
+.holo-island-wave.active .holo-wave-bar {
+  opacity: 0.98;
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.55);
 }
 
 .holo-island-subtitle {
   font-size: 11.5px;
-  color: var(--text-primary);
+  color: rgba(226, 246, 255, 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  letter-spacing: 0.1px;
 }
 
+/* Evenly Spaced Vertical-Centered Right Action Controls */
 .holo-island-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: flex-end;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .holo-island-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: rgba(6, 20, 38, 0.92);
-  border: 1px solid rgba(0, 229, 255, 0.34);
-  color: var(--text-secondary);
+  background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.12), rgba(2, 11, 25, 0.65));
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  color: rgba(165, 243, 255, 0.84);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .holo-island-btn:hover {
-  border-color: var(--holo-cyan);
-  color: var(--text-primary);
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+  transform: scale(1.09);
+  background: rgba(0, 229, 255, 0.18);
+  border-color: rgba(0, 229, 255, 0.62);
+  color: #FFFFFF;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.38);
 }
 
 .holo-island-btn.mic-active {
-  background: var(--holo-cyan);
-  color: var(--holo-bg);
-  border-color: var(--holo-cyan-light);
-  box-shadow: 0 0 12px var(--holo-cyan);
+  background: rgba(0, 229, 255, 0.92);
+  color: #020B19;
+  border-color: #A5F3FF;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.72);
 }
 
 .holo-island-btn.active {
-  border-color: var(--holo-cyan);
-  color: var(--holo-cyan);
+  background: rgba(8, 124, 255, 0.22);
+  border-color: rgba(0, 229, 255, 0.58);
+  color: #00E5FF;
 }
 
-.holo-island-btn.stop {
-  border-color: rgba(255, 69, 101, 0.45);
-  color: #FF768E;
+.holo-island-btn.power {
+  background: radial-gradient(circle at 30% 30%, rgba(255, 49, 91, 0.14), rgba(2, 11, 25, 0.65));
+  border-color: rgba(255, 49, 91, 0.28);
+  color: rgba(255, 92, 124, 0.92);
 }
 
-.holo-island-btn.stop:hover {
-  background: rgba(255, 69, 101, 0.2);
-  border-color: var(--status-error);
+.holo-island-btn.power:hover {
+  transform: scale(1.09);
+  background: rgba(255, 49, 91, 0.22);
+  border-color: rgba(255, 49, 91, 0.72);
   color: #FFFFFF;
+  box-shadow: 0 0 14px rgba(255, 49, 91, 0.44);
 }
 
+/* Expanded Floating Glass Drawer (Soft Flowing Divider & Chips) */
 .holo-island-drawer {
-  padding: 0 12px 10px 12px;
+  position: relative;
+  z-index: 2;
+  padding: 0 26px 15px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.holo-island-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(0, 229, 255, 0.28) 25%,
+      rgba(165, 243, 255, 0.36) 50%,
+      rgba(8, 124, 255, 0.28) 75%,
+      transparent 100%);
+}
+
+.holo-island-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  padding-top: 2px;
+}
+
+.holo-island-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 124, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  color: #A5F3FF;
+  font-size: 10.5px;
+  font-family: var(--holo-font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.holo-island-chip:hover {
+  transform: scale(1.04);
+  background: rgba(0, 229, 255, 0.2);
+  border-color: rgba(0, 229, 255, 0.6);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.32);
+}
+
+.holo-island-chip.hud,
+.holo-island-chip.snap {
+  margin-left: auto;
+  border-color: rgba(165, 243, 255, 0.35);
+}
+
+.holo-island-chip.hud+.holo-island-chip.snap {
+  margin-left: 0;
 }
 
 .holo-floating-input-bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(6, 20, 38, 0.94);
-  border: 1px solid rgba(0, 229, 255, 0.38);
-  border-radius: 20px;
-  padding: 4px 6px;
+  background: rgba(4, 18, 38, 0.72);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 999px;
+  padding: 3px 5px 3px 10px;
+  box-shadow: inset 0 0 12px rgba(8, 124, 255, 0.12);
 }
 
 .holo-floating-input {
   flex: 1;
   background: transparent;
   border: none;
-  color: var(--text-primary);
+  color: #E6F8FF;
   font-size: 11.5px;
   outline: none;
-  padding: 0 8px;
+  padding: 0 4px;
 }
 
 .holo-floating-input::placeholder {
-  color: var(--text-muted);
+  color: rgba(165, 243, 255, 0.45);
 }
 
 .holo-floating-send-btn {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--holo-blue), var(--holo-cyan));
+  background: linear-gradient(135deg, #087CFF, #00E5FF);
   border: none;
-  color: #ffffff;
+  color: #020B19;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.holo-floating-send-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+}
+
+.paused-animations .holo-island-shell * {
+  animation-play-state: paused !important;
+}
+
+@keyframes island-capsule-breathe {
+
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes island-perimeter-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes island-wave-drift-a {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-160px, 0, 0);
+  }
+}
+
+@keyframes island-wave-drift-b {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-210px, 0, 0);
+  }
+}
+
+@keyframes island-wave-drift-c {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-128px, 0, 0);
+  }
+}
+
+@keyframes island-reactor-pulse {
+
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes island-reactor-ripple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.75;
+  }
+
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes island-wave-breathe {
+
+  0%,
+  100% {
+    transform: scaleY(calc(var(--bar-scale, 0.5) * 0.58));
+    opacity: 0.54;
+  }
+
+  50% {
+    transform: scaleY(calc(var(--bar-scale, 0.5) * 1.04));
+    opacity: 0.9;
+  }
+}
+
+@keyframes island-wave-process {
+
+  0%,
+  100% {
+    transform: scaleY(0.28);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: scaleY(0.92);
+    opacity: 1;
+  }
 }
 
 /* ========================================================= */
@@ -1808,6 +2340,7 @@
     grid-template-columns: 96px 210px 1fr 215px;
     gap: 10px;
   }
+
   .cyber-bottom-dock {
     padding: 6px 24px 10px 24px;
   }
@@ -1818,11 +2351,13 @@
     width: 320px;
     height: 320px;
   }
-  .cyber-ring-outer { width: 314px; height: 314px; }
-  .cyber-ring-arcs { width: 276px; height: 276px; }
-  .cyber-ring-mid-blue { width: 252px; height: 252px; }
-  .cyber-ring-inner-segmented { width: 242px; height: 242px; }
-  .cyber-ring-inner-arc { width: 236px; height: 236px; }
-  .cyber-ring-inner-scanner { width: 236px; height: 236px; }
-  .cyber-core-center { width: 176px; height: 176px; }
+
+  .cyber-volumetric-sphere {
+    inset: -38px;
+  }
+
+  .cyber-core-center {
+    width: 278px;
+    height: 295px;
+  }
 }

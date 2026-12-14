@@ -7,6 +7,7 @@ import {
   useAIState,
 } from '../context/AIStateContext';
 import HolographicCore from './HolographicCore';
+import BinaryDustField from './BinaryDustField';
 import TopNavBar from './TopNavBar';
 import SidebarNav from './SidebarNav';
 import LeftInfoPanel from './LeftInfoPanel';
@@ -36,21 +37,6 @@ import {
   createWebSocketConnection,
 } from '../services/api';
 import '../styles/hologram.css';
-
-const BG_PARTICLES = [
-  { left: '8%', top: '18%', size: 2, delay: '0s', duration: '14s' },
-  { left: '16%', top: '72%', size: 3, delay: '2.5s', duration: '17s' },
-  { left: '24%', top: '34%', size: 2, delay: '5s', duration: '15s' },
-  { left: '31%', top: '84%', size: 2, delay: '1.2s', duration: '19s' },
-  { left: '39%', top: '14%', size: 3, delay: '4s', duration: '16s' },
-  { left: '48%', top: '26%', size: 2, delay: '6.5s', duration: '18s' },
-  { left: '56%', top: '79%', size: 2, delay: '3.2s', duration: '15s' },
-  { left: '64%', top: '19%', size: 3, delay: '0.8s', duration: '20s' },
-  { left: '72%', top: '64%', size: 2, delay: '4.8s', duration: '14s' },
-  { left: '79%', top: '29%', size: 3, delay: '2.1s', duration: '16s' },
-  { left: '86%', top: '76%', size: 2, delay: '5.6s', duration: '18s' },
-  { left: '92%', top: '42%', size: 2, delay: '1.7s', duration: '15s' },
-];
 
 function computeLocalTimeGreeting() {
   const hour = new Date().getHours();
@@ -225,6 +211,7 @@ const AgentDashboardInner = () => {
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.78;
       source.connect(analyser);
       micAnalyserRef.current = analyser;
       setActiveAnalyser(analyser);
@@ -498,6 +485,7 @@ const AgentDashboardInner = () => {
       const source = ctx.createMediaElementSource(audio);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.78;
       source.connect(analyser);
       analyser.connect(ctx.destination);
       ttsAnalyserRef.current = analyser;
@@ -697,6 +685,10 @@ const AgentDashboardInner = () => {
           transcript={liveTranscript}
           statusMessage={statusMessage}
           onExpandToFullscreen={() => switchViewMode('fullscreen')}
+          onOpenSettings={() => {
+            switchViewMode('fullscreen');
+            setIsSettingsOpen(true);
+          }}
           onEmergencyStop={handleEmergencyStop}
           onSubmitCommand={(cmd) => handleExecuteGoal(cmd, 'text')}
           audioAnalyser={activeAnalyser}
@@ -715,22 +707,15 @@ const AgentDashboardInner = () => {
 
   return (
     <div className={`cyber-stage ${isWindowHidden ? 'paused-animations' : ''}`}>
-      {/* Dynamic Holographic Atmosphere: subtle particles + faint ambient scan wave */}
+      {/* Dynamic Binary 0/1 Dust Particle Background (Reacts to Real Audio Frequencies) */}
       <div className="cyber-bg-atmosphere" aria-hidden="true">
-        {BG_PARTICLES.map((p, idx) => (
-          <span
-            key={idx}
-            className="cyber-bg-dot"
-            style={{
-              left: p.left,
-              top: p.top,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              animationDelay: p.delay,
-              animationDuration: p.duration,
-            }}
-          />
-        ))}
+        <BinaryDustField
+          audioAnalyser={activeAnalyser}
+          aiState={aiCtx.aiState}
+          isSpeaking={isSpeaking}
+          isListening={isListening}
+          paused={isWindowHidden}
+        />
         <div className="cyber-bg-scanline" />
       </div>
 
@@ -780,6 +765,7 @@ const AgentDashboardInner = () => {
               currentActionLabel={currentActionLabel}
               onCoreClick={toggleListening}
               audioAnalyser={activeAnalyser}
+              paused={isWindowHidden}
             />
 
             <div className="cyber-hero-title-block">
