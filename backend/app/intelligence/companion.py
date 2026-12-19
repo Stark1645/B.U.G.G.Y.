@@ -2,12 +2,14 @@ import re
 import asyncio
 import logging
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, AsyncIterator
+from backend.app.config import settings
 from backend.app.intelligence.llm_client import llm_client
 from backend.app.intelligence.prompt_manager import (
     get_companion_system_prompt,
     get_memory_extraction_prompt,
 )
+from backend.app.schemas.agent import CompanionReplyOutput, MemoryExtractionOutput
 from backend.app.memory.memory_manager import memory_manager
 from backend.app.memory.retrieval import memory_retriever
 
@@ -119,27 +121,100 @@ class CompanionEngine:
 
     async def _background_llm_extract(self, user_text: str) -> None:
         try:
-            health = await llm_client.check_health()
-            if not health.get("online") or not health.get("model_loaded"):
-                return
             prompt = get_memory_extraction_prompt(user_text)
-            res = await llm_client.chat_json(
+            parsed, _, _ = await llm_client.chat_structured(
                 messages=[{"role": "user", "content": prompt}],
+                schema_model=MemoryExtractionOutput,
                 temperature=0.2,
-                max_tokens=140,
+                max_tokens=300,
                 timeout=20.0,
+                task_type="fast",
             )
-            if not res or not isinstance(res.get("facts"), list):
+            if not parsed or not parsed.facts:
                 return
             allowed_cats = {"profile", "preference", "mood_journal", "life_event", "relationship", "fact"}
-            for f in res["facts"][:3]:
-                cat = str(f.get("category", "")).strip().lower()
-                key = re.sub(r"[^a-z0-9_]", "_", str(f.get("key", "")).strip().lower())
-                val = str(f.get("value", "")).strip()
+            for f in parsed.facts[:4]:
+                cat = f.category.strip().lower()
+                key = re.sub(r"[^a-z0-9_]", "_", f.key.strip().lower())
+                val = f.value.strip()
                 if cat in allowed_cats and key and val and not self._contains_sensitive_info(val):
                     await memory_manager.set_memory(cat, key, val, {"source": "llm_companion"})
         except Exception as e:
             logger.debug(f"Background memory extraction skipped: {e}")
+
+    async def _build_companion_messages(
+        self,
+        user_text: str,
+        mood: Optional[str],
+        plain_text_mode: bool = False,
+    ) -> List[Dict[str, str]]:
+        memory_context = await memory_retriever.build_companion_memory_context(user_text)
+        recent_msgs = await memory_manager.get_recent_conversation(limit=10)
+        sys_prompt = get_companion_system_prompt(memory_context, mood_hint=mood or "")
+        if plain_text_mode:
+            sys_prompt = sys_prompt.replace(
+                '- Output ONLY a valid JSON object with a single key "reply": {"reply": "your spoken message here"}',
+                '- Output ONLY your natural spoken reply as plain text (no JSON wrapper, no markdown fences).',
+            )
+        messages: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
+        for m in recent_msgs[-8:]:
+            role = "assistant" if m["role"] == "assistant" else "user"
+            messages.append({"role": role, "content": m["content"]})
+
+        if not recent_msgs or recent_msgs[-1]["content"] != user_text.strip():
+            messages.append({"role": "user", "content": user_text})
+        return messages
+
+    async def generate_companion_reply_with_meta(
+        self,
+        user_text: str,
+        language: str = "en",
+        learned_memories: Optional[List[str]] = None,
+    ) -> Tuple[str, Optional[str], Dict[str, Any]]:
+        """
+        Generates a context-aware companion response through the multi-provider LLM router.
+        Returns (reply_text, detected_mood, meta_dict).
+        """
+        mood = self.detect_mood(user_text)
+        try:
+            messages = await self._build_companion_messages(user_text, mood, plain_text_mode=False)
+            parsed, meta, raw_text = await llm_client.chat_structured(
+                messages=messages,
+                schema_model=CompanionReplyOutput,
+                temperature=0.7,
+                max_tokens=settings.LLM_DEFAULT_MAX_TOKENS,
+                task_type="chat",
+            )
+            if parsed and parsed.reply.strip():
+                return parsed.reply.strip(), mood, {
+                    "llm_provider": meta.provider,
+                    "llm_model": meta.model,
+                    "is_offline_fallback": False,
+                    "used_fallback": meta.used_fallback,
+                    "latency_ms": meta.latency_ms,
+                }
+            # Preserve genuine LLM prose if the provider returned natural text instead of JSON
+            cleaned_raw = (raw_text or "").strip()
+            if cleaned_raw and not cleaned_raw.startswith("{"):
+                return cleaned_raw, mood, {
+                    "llm_provider": meta.provider,
+                    "llm_model": meta.model,
+                    "is_offline_fallback": False,
+                    "used_fallback": meta.used_fallback,
+                    "latency_ms": meta.latency_ms,
+                }
+        except Exception as e:
+            logger.warning(f"Companion LLM fallback triggered: {e}")
+
+        # Transparent offline fallback when no LLM provider responds
+        fallback_text = await self._fallback_companion_reply(user_text, mood, language, learned_memories or [])
+        return fallback_text, mood, {
+            "llm_provider": "offline_fallback",
+            "llm_model": "rule_based",
+            "is_offline_fallback": True,
+            "used_fallback": True,
+            "latency_ms": 0,
+        }
 
     async def generate_companion_reply(
         self,
@@ -148,40 +223,88 @@ class CompanionEngine:
         learned_memories: Optional[List[str]] = None,
     ) -> Tuple[str, Optional[str]]:
         """
-        Generates a warm, context-aware, personality-rich companion response.
-        Returns (reply_text, detected_mood).
+        Backward-compatible wrapper returning (reply_text, detected_mood).
+        """
+        reply, mood, _ = await self.generate_companion_reply_with_meta(
+            user_text=user_text,
+            language=language,
+            learned_memories=learned_memories,
+        )
+        return reply, mood
+
+    async def stream_companion_reply(
+        self,
+        user_text: str,
+        language: str = "en",
+        source: str = "text",
+    ) -> AsyncIterator[Dict[str, Any]]:
+        """
+        Streams companion reply tokens across the multi-provider router.
+        Saves conversation history and learned memories automatically.
         """
         mood = self.detect_mood(user_text)
-        memory_context = await memory_retriever.build_companion_memory_context(user_text)
-        recent_msgs = await memory_manager.get_recent_conversation(limit=8)
+        learned = await self.extract_and_save_memories(user_text)
+        await memory_manager.save_conversation_message("user", user_text, source=source, mood=mood)
+        messages = await self._build_companion_messages(user_text, mood, plain_text_mode=True)
 
-        # Try local Qwen3:4B via Ollama chat endpoint
-        try:
-            health = await llm_client.check_health()
-            if health.get("online") and health.get("model_loaded"):
-                sys_prompt = get_companion_system_prompt(memory_context, mood_hint=mood or "")
-                messages: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
-                for m in recent_msgs[-6:]:
-                    role = "assistant" if m["role"] == "assistant" else "user"
-                    messages.append({"role": role, "content": m["content"]})
+        full_parts: List[str] = []
+        provider_name = "offline_fallback"
+        model_name = "rule_based"
+        is_offline = False
 
-                # Ensure current message is the final turn if not already appended
-                if not recent_msgs or recent_msgs[-1]["content"] != user_text.strip():
-                    messages.append({"role": "user", "content": user_text})
+        async for event in llm_client.chat_stream(
+            messages=messages,
+            temperature=0.7,
+            max_tokens=settings.LLM_DEFAULT_MAX_TOKENS,
+            task_type="chat",
+        ):
+            etype = event.get("type")
+            if etype == "meta":
+                provider_name = event.get("provider", provider_name)
+                model_name = event.get("model", model_name)
+                yield {**event, "learned_memories": learned, "mood": mood}
+            elif etype == "delta":
+                full_parts.append(event.get("text", ""))
+                yield event
+            elif etype == "done":
+                reply_text = "".join(full_parts).strip()
+                if reply_text:
+                    await memory_manager.save_conversation_message("assistant", reply_text, source=source, mood=mood)
+                yield {
+                    "type": "done",
+                    "provider": provider_name,
+                    "model": model_name,
+                    "is_offline_fallback": False,
+                    "learned_memories": learned,
+                    "mood": mood,
+                    "reply": reply_text,
+                }
+                return
+            elif etype == "error":
+                is_offline = True
 
-                res_json = await llm_client.chat_json(
-                    messages=messages,
-                    temperature=0.75,
-                    max_tokens=150,
-                    timeout=35.0,
-                )
-                if res_json and isinstance(res_json.get("reply"), str) and res_json["reply"].strip():
-                    return res_json["reply"].strip(), mood
-        except Exception as e:
-            logger.warning(f"Companion LLM fallback triggered: {e}")
-
-        # Personalized offline/fallback companion response
-        return await self._fallback_companion_reply(user_text, mood, language, learned_memories or []), mood
+        if is_offline or not full_parts:
+            fallback_text = await self._fallback_companion_reply(user_text, mood, language, learned)
+            await memory_manager.save_conversation_message("assistant", fallback_text, source=source, mood=mood)
+            yield {
+                "type": "meta",
+                "provider": "offline_fallback",
+                "model": "rule_based",
+                "used_fallback": True,
+                "is_offline_fallback": True,
+                "learned_memories": learned,
+                "mood": mood,
+            }
+            yield {"type": "delta", "text": fallback_text}
+            yield {
+                "type": "done",
+                "provider": "offline_fallback",
+                "model": "rule_based",
+                "is_offline_fallback": True,
+                "learned_memories": learned,
+                "mood": mood,
+                "reply": fallback_text,
+            }
 
     async def _fallback_companion_reply(
         self,

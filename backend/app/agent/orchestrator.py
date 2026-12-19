@@ -52,13 +52,29 @@ class AgentOrchestrator:
                     mode="companion",
                 )
 
-        # 3. Companion Chat / Personal Memory / Friendship mode
+        # 2.5. Clarifying question (avoid running wrong or dummy tasks when ambiguous)
+        if intent.requires_clarification and intent.clarification_prompt:
+            reply_text = intent.clarification_prompt.strip()
+            context_manager.add_message("assistant", reply_text)
+            await self._safe_save_chat("user", goal, source)
+            await self._safe_save_chat("assistant", reply_text, source)
+            chat_id = f"clarify_{uuid.uuid4().hex[:8]}"
+            return AgentResponse(
+                task_id=chat_id,
+                state=TaskState.COMPLETED,
+                message=reply_text,
+                reply_speech=reply_text,
+                mode="companion",
+                task=None,
+            )
+
+        # 3. Companion Chat / Thinking Assistant / Personal Memory mode
         if intent.primary_action == "companion_chat" or intent.intent_type in (
             IntentType.COMPANION_CHAT,
             IntentType.MEMORY_SHARE,
         ):
             learned = await self._safe_extract_memories(goal)
-            reply_text, mood = await companion_engine.generate_companion_reply(
+            reply_text, mood, llm_meta = await companion_engine.generate_companion_reply_with_meta(
                 user_text=goal,
                 language=intent.detected_language,
                 learned_memories=learned,
@@ -72,7 +88,7 @@ class AgentOrchestrator:
                 chat_id,
                 TaskState.COMPLETED,
                 f"Companion reply: {reply_text}",
-                details={"mode": "companion", "learned": learned},
+                details={"mode": "companion", "learned": learned, **llm_meta},
             )
             return AgentResponse(
                 task_id=chat_id,
@@ -81,6 +97,9 @@ class AgentOrchestrator:
                 reply_speech=reply_text,
                 mode="companion",
                 learned_memories=learned,
+                llm_provider=llm_meta.get("llm_provider"),
+                llm_model=llm_meta.get("llm_model"),
+                is_offline_fallback=bool(llm_meta.get("is_offline_fallback")),
                 task=None,
             )
 
@@ -122,11 +141,30 @@ class AgentOrchestrator:
             if task_manager.is_cancelled(task.task_id):
                 return
 
+            # If no tool plan applies, actually THINK and reply via Gemini/companion instead of failing blindly
+            if not plan.steps:
+                smart_reply, mood, llm_meta = await companion_engine.generate_companion_reply_with_meta(
+                    user_text=task.original_goal,
+                    language=intent_engine.detect_language(task.original_goal),
+                )
+                context_manager.add_message("assistant", smart_reply)
+                await self._safe_save_chat("assistant", smart_reply, source="task", mood=mood)
+                task_manager.set_task_state(
+                    task.task_id,
+                    TaskState.COMPLETED,
+                    smart_reply,
+                    {"reply_speech": smart_reply, "mode": "assistant_reply", **llm_meta},
+                )
+                task.completion_report = smart_reply
+                return
+
             if plan.requires_approval:
+                reason = plan.approval_reason or "User confirmation required for file modifications"
                 task_manager.set_task_state(
                     task.task_id,
                     TaskState.AWAITING_APPROVAL,
-                    f"Plan requires boss's confirmation: {plan.approval_reason or 'User confirmation required for file modifications'}",
+                    f"Plan requires boss's confirmation: {reason}",
+                    {"reply_speech": f"Boss, I need your confirmation before proceeding. {reason}"},
                 )
                 return
 
@@ -148,7 +186,13 @@ class AgentOrchestrator:
                     logger.debug(f"Task history persistence skipped: {e}")
         except Exception as e:
             logger.error(f"Pipeline error for task {task.task_id}: {e}", exc_info=True)
-            task_manager.set_task_state(task.task_id, TaskState.FAILED, f"Encountered unexpected operational issue: {str(e)}")
+            err_msg = f"Encountered unexpected operational issue: {str(e)}"
+            task_manager.set_task_state(
+                task.task_id,
+                TaskState.FAILED,
+                err_msg,
+                {"reply_speech": f"Sorry boss, something went wrong. {str(e)}"},
+            )
 
     async def handle_approval(self, task_id: str, approved: bool, feedback: Optional[str] = None) -> TaskRecord:
         task = task_manager.get_task(task_id)

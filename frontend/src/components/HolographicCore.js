@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import HolographicGenieHero from './HolographicGenieHero';
+import BuggyEmblem from './BuggyEmblem';
 import VolumetricEnergySphere from './VolumetricEnergySphere';
 import { CALM_CORE_BARS, useAIState } from '../context/AIStateContext';
 
@@ -137,7 +137,7 @@ const HolographicCore = ({
         </div>
       )}
 
-      {/* Central Interactive Core with Living Swirling Holographic Genie Mascot */}
+      {/* Central Interactive Core with Living Blinking & Smiling BUGGY Robot Mascot */}
       <div
         className="cyber-core-center"
         onClick={onCoreClick}
@@ -154,8 +154,8 @@ const HolographicCore = ({
               : undefined
           }
         />
-        <HolographicGenieHero
-          size={compact ? 182 : 262}
+        <BuggyEmblem
+          size={compact ? 102 : 148}
           aiState={canonicalState}
           audioLevel={effectiveAudioLevel}
         />

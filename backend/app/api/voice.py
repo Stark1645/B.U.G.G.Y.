@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from typing import Optional
 from backend.app.voice.text_to_speech import tts_manager, VOICE_CATALOG
 from backend.app.voice.wake_word import wake_word_detector
+from backend.app.voice.audio_manager import audio_manager
 
 router = APIRouter(prefix="/voice", tags=["Voice"])
 
@@ -73,6 +74,12 @@ async def preview_voice(req: SynthesizeRequest):
     if not audio_bytes:
         raise HTTPException(status_code=500, detail="Voice synthesis failed.")
     return Response(content=audio_bytes, media_type="audio/mpeg")
+
+@router.get("/output-mode")
+async def get_output_mode():
+    """Returns live Windows volume/mute state and whether BUGGY should speak or show subtitles."""
+    return audio_manager.get_system_volume_status()
+
 
 @router.post("/wake-check")
 async def check_wake_word(req: WakeWordCheckRequest):

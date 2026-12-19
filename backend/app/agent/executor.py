@@ -13,7 +13,17 @@ logger = logging.getLogger("buggy.executor")
 class TaskExecutor:
     async def execute_task(self, task: TaskRecord) -> None:
         if not task.plan or not task.plan.steps:
-            task_manager.set_task_state(task.task_id, TaskState.FAILED, "No execution plan available.")
+            reason = (
+                task.plan.summary
+                if task.plan and task.plan.summary
+                else "No execution plan available."
+            )
+            task_manager.set_task_state(
+                task.task_id,
+                TaskState.FAILED,
+                reason,
+                {"reply_speech": reason},
+            )
             return
 
         task_manager.set_task_state(task.task_id, TaskState.EXECUTING, f"Executing plan: {task.plan.summary}")
@@ -28,11 +38,17 @@ class TaskExecutor:
 
             # Check if this step requires user approval
             if step.permission_level > PermissionLevel.LEVEL_1_AUTONOMOUS and not step.tool_args.get("_user_confirmed", False):
+                approval_msg = f"Step '{step.title}' requires boss's confirmation before executing."
                 task_manager.set_task_state(
                     task.task_id,
                     TaskState.AWAITING_APPROVAL,
-                    f"Step '{step.title}' requires boss's confirmation before executing.",
-                    {"step_id": step.step_id, "tool_name": step.tool_name, "permission_level": step.permission_level.value}
+                    approval_msg,
+                    {
+                        "step_id": step.step_id,
+                        "tool_name": step.tool_name,
+                        "permission_level": step.permission_level.value,
+                        "reply_speech": f"Boss, I need your confirmation before running {step.title}.",
+                    }
                 )
                 return  # Pause execution until approved via approval API
 
@@ -88,7 +104,12 @@ class TaskExecutor:
                             retry_count += 1
                         else:
                             step.status = "failed"
-                            task_manager.set_task_state(task.task_id, TaskState.FAILED, error_msg)
+                            task_manager.set_task_state(
+                                task.task_id,
+                                TaskState.FAILED,
+                                error_msg,
+                                {"reply_speech": f"Sorry boss, {step.title} could not be verified. {error_msg}"},
+                            )
                             return
                 else:
                     error_msg = tool_res.error or "Unknown tool execution failure."
@@ -100,16 +121,42 @@ class TaskExecutor:
                         retry_count += 1
                     else:
                         step.status = "failed"
-                        task_manager.set_task_state(task.task_id, TaskState.FAILED, f"Tool execution failed: {error_msg}")
+                        fail_msg = f"Tool execution failed: {error_msg}"
+                        task_manager.set_task_state(
+                            task.task_id,
+                            TaskState.FAILED,
+                            fail_msg,
+                            {"reply_speech": f"Sorry boss, {step.title} failed. {error_msg}"},
+                        )
                         return
 
         # All steps successfully executed and verified!
+        reply_speech = self._build_completion_speech(task)
+        completion_summary = f"{reply_speech} ({task.plan.summary})" if task.plan.summary else reply_speech
         task_manager.set_task_state(
             task.task_id,
             TaskState.COMPLETED,
-            f"All operations successfully verified and completed for boss.",
-            {"total_steps": len(task.plan.steps)}
+            reply_speech,
+            {"total_steps": len(task.plan.steps), "reply_speech": reply_speech, "summary": task.plan.summary}
         )
-        task.completion_report = f"Task completed successfully: {task.plan.summary}"
+        task.completion_report = completion_summary
+
+    def _build_completion_speech(self, task: TaskRecord) -> str:
+        if task.plan and len(task.plan.steps) == 1:
+            step = task.plan.steps[0]
+            if step.tool_name == "open_application":
+                app_label = str(step.tool_args.get("app_name", "the app")).strip()
+                display = app_label.title() if app_label.islower() else app_label
+                return f"{display} is open and ready, boss."
+            if step.tool_name == "get_system_info" and isinstance(step.result, dict):
+                cpu = step.result.get("cpu_percent", "?")
+                ram_pct = step.result.get("ram", {}).get("percent", "?") if isinstance(step.result.get("ram"), dict) else "?"
+                return f"System check complete, boss. CPU is at {cpu} percent and RAM is at {ram_pct} percent."
+            if step.tool_name in ("find_files", "find_projects") and isinstance(step.result, dict):
+                count = step.result.get("count", 0)
+                return f"Found {count} matching results for you, boss."
+        if task.plan and task.plan.summary:
+            return f"All done, boss. {task.plan.summary}"
+        return "All done and verified, boss."
 
 executor = TaskExecutor()

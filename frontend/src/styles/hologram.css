@@ -750,9 +750,9 @@
 
 .cyber-core-center {
   position: relative;
-  width: 262px;
-  height: 278px;
-  border-radius: 0;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -762,11 +762,6 @@
   cursor: pointer;
   z-index: 15;
   transition: transform 0.25s ease;
-}
-
-.cyber-core-wrapper.compact .cyber-core-center {
-  width: 182px;
-  height: 194px;
 }
 
 .cyber-exec-badge {
@@ -843,87 +838,6 @@
 
 .buggy-robot-ear-pulse {
   animation: eye-pulse 0.9s ease-in-out infinite alternate;
-}
-
-/* Swirling Holographic Genie Hero Animations */
-.buggy-genie-hero {
-  will-change: transform, filter;
-  transition: filter 0.25s ease, transform 0.14s ease;
-  overflow: visible;
-}
-
-.genie-head-group {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mascot-float 5.2s ease-in-out infinite;
-}
-
-.genie-happy .genie-head-group {
-  transform: scale(1.03) translateY(-2px);
-}
-
-.genie-ribbon-float-a {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: genie-sway-a 4.8s ease-in-out infinite alternate;
-}
-
-.genie-ribbon-float-b {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: genie-sway-b 5.6s ease-in-out infinite alternate;
-}
-
-.genie-reactor-spin-cw {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin-clockwise 10s linear infinite;
-}
-
-.genie-reactor-spin-ccw {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin-counter-clockwise 14s linear infinite;
-}
-
-.genie-ring-slow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: genie-pedestal-pulse 4.5s ease-in-out infinite alternate;
-}
-
-.genie-orbit-arc {
-  animation: eye-pulse 3.4s ease-in-out infinite alternate;
-}
-
-.genie-state-thinking .genie-reactor-spin-cw,
-.genie-state-executing .genie-reactor-spin-cw {
-  animation-duration: 2.2s;
-}
-
-.genie-state-thinking .genie-reactor-spin-ccw,
-.genie-state-executing .genie-reactor-spin-ccw {
-  animation-duration: 3.2s;
-}
-
-.genie-state-speaking .genie-reactor-spin-cw,
-.genie-state-listening .genie-reactor-spin-cw {
-  animation-duration: 4.5s;
-}
-
-@keyframes genie-sway-a {
-  0% { transform: translateY(0px) rotate(0deg); }
-  100% { transform: translateY(-4px) rotate(-2.5deg); }
-}
-
-@keyframes genie-sway-b {
-  0% { transform: translateY(0px) rotate(0deg); }
-  100% { transform: translateY(3px) rotate(2deg); }
-}
-
-@keyframes genie-pedestal-pulse {
-  0% { stroke-opacity: 0.36; }
-  100% { stroke-opacity: 0.72; }
 }
 
 /* Visualizer States */
@@ -1642,14 +1556,12 @@
 }
 
 /* ========================================================= */
-/* COMPACT FLOATING ASSISTANT WIDGET                         */
-/* ========================================================= */
-/* FLOATING DYNAMIC ISLAND CAPSULE HUD                       */
+/* BORDERLESS FLOATING ROBOT + ATOM ENERGY ORB               */
 /* ========================================================= */
 html.holo-transparent-root,
 body.holo-transparent-root,
-html:has(.holo-island-shell.desktop-native),
-body:has(.holo-island-shell.desktop-native) {
+html:has(.holo-orb-shell.desktop-native),
+body:has(.holo-orb-shell.desktop-native) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -1659,675 +1571,433 @@ body:has(.holo-island-shell.desktop-native) {
   width: 100vw;
   height: 100vh;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 0%, rgba(8, 124, 255, 0.14), #020B19 68%);
+  background: radial-gradient(circle at 50% 45%, rgba(8, 124, 255, 0.16), #020B19 68%);
   overflow: hidden;
   padding: 0;
   user-select: none;
 }
 
-.holo-floating-stage:has(.holo-island-shell.desktop-native) {
-  align-items: center;
-  justify-content: center;
+.holo-floating-stage:has(.holo-orb-shell.desktop-native) {
   background: transparent !important;
-  padding: 16px 18px;
 }
 
-.holo-island-shell {
+.holo-orb-shell {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
   background: transparent;
   border: none;
   outline: none;
   box-shadow: none;
   overflow: visible;
-  transition:
-    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.3s ease;
-}
-
-.holo-island-shell.desktop-native {
-  width: 488px;
-  height: 68px;
-  flex-shrink: 0;
-  filter:
-    drop-shadow(0 0 7px rgba(0, 229, 255, 0.34)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.48));
-}
-
-.holo-island-shell.desktop-native.expanded {
-  width: 508px;
-  height: 156px;
-  justify-content: flex-start;
-}
-
-.holo-island-shell.desktop-native.state-listening {
-  filter:
-    drop-shadow(0 0 9px rgba(0, 229, 255, 0.52)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
-}
-
-.holo-island-shell.desktop-native.state-speaking {
-  filter:
-    drop-shadow(0 0 8px rgba(0, 229, 255, 0.44)) drop-shadow(0 2px 10px rgba(8, 124, 255, 0.34));
-}
-
-.holo-island-shell.desktop-native.state-thinking,
-.holo-island-shell.desktop-native.state-executing {
-  filter:
-    drop-shadow(0 0 8px rgba(8, 124, 255, 0.45)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
-}
-
-.holo-island-shell.desktop-native.state-error {
-  filter:
-    drop-shadow(0 0 8px rgba(255, 49, 91, 0.44)) drop-shadow(0 2px 10px rgba(2, 11, 25, 0.52));
-}
-
-.holo-island-shell.browser-preview {
-  margin-top: 12px;
-  width: min(488px, calc(100vw - 24px));
-  height: 68px;
-  backdrop-filter: blur(12px);
-  filter:
-    drop-shadow(0 0 18px rgba(0, 229, 255, 0.24)) drop-shadow(0 10px 28px rgba(2, 11, 25, 0.85));
-}
-
-.holo-island-shell.browser-preview.expanded {
-  width: min(508px, calc(100vw - 24px));
-  height: 156px;
-  justify-content: flex-start;
-}
-
-.holo-island-shell.browser-preview.state-listening {
-  filter:
-    drop-shadow(0 0 24px rgba(0, 229, 255, 0.42)) drop-shadow(0 10px 30px rgba(2, 11, 25, 0.88));
-}
-
-.holo-island-shell.browser-preview.state-speaking {
-  filter:
-    drop-shadow(0 0 22px rgba(0, 229, 255, 0.36)) drop-shadow(0 10px 30px rgba(8, 124, 255, 0.28));
-}
-
-.holo-island-shell.browser-preview.state-thinking,
-.holo-island-shell.browser-preview.state-executing {
-  filter:
-    drop-shadow(0 0 22px rgba(8, 124, 255, 0.38)) drop-shadow(0 10px 30px rgba(2, 11, 25, 0.88));
-}
-
-.holo-island-shell.browser-preview.state-error {
-  filter:
-    drop-shadow(0 0 20px rgba(255, 49, 91, 0.36)) drop-shadow(0 10px 28px rgba(2, 11, 25, 0.88));
-}
-
-/* Continuous SVG Organic Bezier Shell & Animated Energy Layers */
-.holo-island-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.holo-capsule-breathe {
-  will-change: opacity;
-  animation: island-capsule-breathe 5.4s ease-in-out infinite;
-}
-
-.holo-capsule-energy-flow {
-  will-change: stroke-dashoffset, opacity;
-  animation: island-perimeter-flow 10.5s linear infinite;
-}
-
-.holo-island-shell.state-listening .holo-capsule-energy-flow {
-  animation-duration: 5.2s;
-}
-
-.holo-island-shell.state-thinking .holo-capsule-energy-flow,
-.holo-island-shell.state-executing .holo-capsule-energy-flow {
-  animation-duration: 3.6s;
-}
-
-.holo-island-shell.state-speaking .holo-capsule-energy-flow {
-  animation-duration: 4.5s;
-}
-
-.holo-bottom-wave {
-  will-change: transform, opacity;
-}
-
-.holo-bottom-wave.wave-a {
-  animation: island-wave-drift-a 7.5s linear infinite;
-}
-
-.holo-bottom-wave.wave-b {
-  animation: island-wave-drift-b 11.5s linear infinite reverse;
-}
-
-.holo-bottom-wave.wave-c {
-  animation: island-wave-drift-c 5.4s linear infinite;
-}
-
-.holo-island-shell.state-speaking .holo-bottom-waves,
-.holo-island-shell.state-listening .holo-bottom-waves {
-  opacity: 1;
-}
-
-/* Main Capsule Horizontal Content Row */
-.holo-island-pill-row {
-  position: relative;
-  z-index: 2;
-  height: 68px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 18px 0 15px;
   cursor: grab;
-  flex-shrink: 0;
 }
 
-.holo-island-shell.expanded .holo-island-pill-row {
-  height: 52px;
-  margin-top: 12px;
-  padding: 0 26px 0 24px;
-}
-
-.holo-island-pill-row:active {
+.holo-orb-shell:active {
   cursor: grabbing;
 }
 
-/* Arc Reactor Emblem Core */
-.holo-island-orb-btn {
+.holo-orb-core {
   position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   border: none;
+  box-shadow: none;
+  pointer-events: auto;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.holo-orb-shell.expanded .holo-orb-core {
+  transform: translateY(-28px) scale(0.92);
+}
+
+.holo-orb-core .cyber-volumetric-sphere {
+  inset: 0;
+}
+
+.holo-orb-state-ring {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 229, 255, 0.26);
+  pointer-events: none;
+  z-index: 12;
+  animation: spin-clockwise 18s linear infinite;
+  transition: border-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+}
+
+.holo-orb-shell.state-listening .holo-orb-state-ring {
+  border-color: rgba(165, 243, 255, 0.65);
+  border-style: solid;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+  animation: orb-ring-pulse 1.5s ease-in-out infinite;
+}
+
+.holo-orb-shell.state-speaking .holo-orb-state-ring {
+  border-color: rgba(0, 229, 255, 0.58);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+  animation: spin-clockwise 6s linear infinite;
+}
+
+.holo-orb-shell.state-thinking .holo-orb-state-ring,
+.holo-orb-shell.state-executing .holo-orb-state-ring {
+  border-color: rgba(32, 229, 138, 0.6);
+  animation: spin-counter-clockwise 3.4s linear infinite;
+}
+
+.holo-orb-shell.state-error .holo-orb-state-ring {
+  border-color: rgba(255, 49, 91, 0.68);
+  animation: spin-clockwise 5s linear infinite;
+}
+
+.holo-orb-robo-btn {
+  position: relative;
+  z-index: 15;
+  width: 96px;
+  height: 96px;
+  border: none;
+  outline: none;
+  border-radius: 50%;
   background: transparent;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
 }
 
-.holo-island-orb-btn:hover {
-  transform: scale(1.07);
+.holo-orb-robo-btn:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.55));
 }
 
-.holo-reactor-atmo {
+.holo-orb-robo-btn:active {
+  transform: scale(0.96);
+}
+
+/* Hover Radial Icon Arc */
+.holo-orb-arc {
   position: absolute;
-  inset: -6px;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+}
+
+.holo-orb-arc-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
   border-radius: 50%;
-  background: radial-gradient(circle,
-      rgba(0, 229, 255, 0.28) 0%,
-      rgba(8, 124, 255, 0.14) 52%,
-      transparent 74%);
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: island-reactor-pulse 4.2s ease-in-out infinite;
-}
-
-.holo-island-shell.state-listening .holo-reactor-atmo {
-  background: radial-gradient(circle,
-      rgba(0, 229, 255, 0.48) 0%,
-      rgba(165, 243, 255, 0.24) 48%,
-      transparent 76%);
-  animation-duration: 2.0s;
-}
-
-.holo-island-shell.state-speaking .holo-reactor-atmo {
-  animation-duration: 1.2s;
-}
-
-.holo-reactor-ripple {
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 229, 255, 0.55);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.holo-island-shell.state-listening .holo-reactor-ripple {
-  animation: island-reactor-ripple 2.1s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
-}
-
-.holo-island-shell.state-speaking .holo-reactor-ripple {
-  animation: island-reactor-ripple 1.6s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
-}
-
-.holo-reactor-rings {
-  position: absolute;
-  inset: -5px;
-  width: 56px;
-  height: 56px;
-  pointer-events: none;
-  transition: transform 0.12s ease-out;
-}
-
-.holo-reactor-ring-outer {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: island-reactor-pulse 4.8s ease-in-out infinite;
-}
-
-.holo-reactor-ring-rotator {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin-clockwise 8.5s linear infinite;
-}
-
-.holo-reactor-ring-counter {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin-counter-clockwise 13s linear infinite;
-}
-
-.holo-island-shell.state-thinking .holo-reactor-ring-rotator,
-.holo-island-shell.state-executing .holo-reactor-ring-rotator {
-  animation-duration: 2.2s;
-}
-
-.holo-island-shell.state-thinking .holo-reactor-ring-counter,
-.holo-island-shell.state-executing .holo-reactor-ring-counter {
-  animation-duration: 3.4s;
-}
-
-.holo-island-shell.state-listening .holo-reactor-ring-rotator,
-.holo-island-shell.state-speaking .holo-reactor-ring-rotator {
-  animation-duration: 4.5s;
-}
-
-/* Status Text & Living Voice Visualizer */
-.holo-island-center {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  cursor: pointer;
-}
-
-.holo-island-top-line {
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  background: rgba(2, 11, 25, 0.78);
+  color: #a5f3ff;
   display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0px, 0px) scale(0.4);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.22);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) var(--arc-delay, 0ms),
+    opacity 0.2s ease var(--arc-delay, 0ms),
+    border-color 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
-.holo-island-dot {
+.holo-orb-arc.visible .holo-orb-arc-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(var(--arc-x, 0px), var(--arc-y, 0px)) scale(1);
+}
+
+.holo-orb-arc.visible .holo-orb-arc-btn:hover {
+  transform: translate(var(--arc-x, 0px), var(--arc-y, 0px)) scale(1.14);
+  border-color: rgba(165, 243, 255, 0.85);
+  background: rgba(0, 140, 255, 0.32);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+}
+
+.holo-orb-arc-btn.mic-active,
+.holo-orb-arc-btn.active {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.58);
+}
+
+.holo-orb-arc-btn.power {
+  border-color: rgba(255, 49, 91, 0.55);
+  color: #ff6b8b;
+}
+
+.holo-orb-arc-btn.power:hover {
+  border-color: #ff315b;
+  background: rgba(255, 49, 91, 0.26);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 49, 91, 0.52);
+}
+
+/* Frameless Auto-Whisper Status Label (shown only when active or hovered) */
+.holo-orb-whisper {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 256px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(2, 11, 25, 0.64);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  pointer-events: none;
+  z-index: 20;
+  animation: orb-whisper-in 0.22s ease-out;
+}
+
+.holo-orb-whisper-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.holo-orb-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #00E5FF;
-  box-shadow: 0 0 8px #00E5FF;
+  background: #00e5ff;
+  box-shadow: 0 0 8px #00e5ff;
   flex-shrink: 0;
-  animation: island-reactor-pulse 3.2s ease-in-out infinite;
 }
 
-.holo-island-dot.state-thinking {
-  background: #087CFF;
-  box-shadow: 0 0 8px #087CFF;
+.holo-orb-dot.state-executing {
+  background: #20e58a;
+  box-shadow: 0 0 8px #20e58a;
 }
 
-.holo-island-dot.state-executing {
-  background: var(--status-success);
-  box-shadow: 0 0 8px var(--status-success);
+.holo-orb-dot.state-error {
+  background: #ff315b;
+  box-shadow: 0 0 8px #ff315b;
 }
 
-.holo-island-dot.state-error {
-  background: #FF315B;
-  box-shadow: 0 0 8px #FF315B;
-}
-
-.holo-island-label {
-  font-family: var(--holo-font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  color: #00E5FF;
-  text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+.holo-orb-whisper-title {
+  font-family: var(--holo-font-display);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: #a5f3ff;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.holo-island-shell.state-thinking .holo-island-label {
-  color: #A5F3FF;
-}
-
-.holo-island-shell.state-executing .holo-island-label {
-  color: var(--status-success);
-}
-
-.holo-island-shell.state-error .holo-island-label {
-  color: #FF315B;
-}
-
-.holo-island-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5px;
-  height: 16px;
-  margin-left: 4px;
-}
-
-.holo-wave-bar {
-  width: 2.2px;
-  height: 15px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #A5F3FF 0%, #00E5FF 55%, #087CFF 100%);
-  transform-origin: center;
-  transform: scaleY(var(--bar-scale, 0.45));
-  opacity: 0.72;
-  will-change: transform, opacity;
-  transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-}
-
-.holo-island-wave.calm .holo-wave-bar {
-  animation: island-wave-breathe var(--bar-dur, 2.2s) ease-in-out var(--bar-delay, 0s) infinite;
-}
-
-.holo-island-wave.processing .holo-wave-bar {
-  background: linear-gradient(180deg, #A5F3FF 0%, #087CFF 100%);
-  animation: island-wave-process 1.15s ease-in-out var(--proc-delay, 0s) infinite;
-}
-
-.holo-island-wave.active .holo-wave-bar {
-  opacity: 0.98;
-  box-shadow: 0 0 6px rgba(0, 229, 255, 0.55);
-}
-
-.holo-island-subtitle {
-  font-size: 11.5px;
-  color: rgba(226, 246, 255, 0.92);
+.holo-orb-whisper-text {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: rgba(226, 244, 255, 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: 0.1px;
+  max-width: 236px;
 }
 
-/* Evenly Spaced Vertical-Centered Right Action Controls */
-.holo-island-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+.holo-orb-whisper.subtitle-active {
+  border-radius: 14px;
+  padding: 6px 12px;
+  max-width: 308px;
+  width: max-content;
+  background: rgba(2, 11, 25, 0.84);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  box-shadow: 0 6px 20px rgba(2, 11, 25, 0.68), 0 0 14px rgba(0, 229, 255, 0.16);
+}
+
+.holo-orb-whisper.quiet-mode {
+  border-color: rgba(165, 243, 255, 0.42);
+}
+
+.holo-orb-subtitle-icon {
+  color: #a5f3ff;
   flex-shrink: 0;
 }
 
-.holo-island-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.12), rgba(2, 11, 25, 0.65));
-  border: 1px solid rgba(0, 229, 255, 0.22);
-  color: rgba(165, 243, 255, 0.84);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+.holo-orb-whisper-text.multiline {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.38;
+  max-width: 284px;
+  max-height: 82px;
+  overflow-y: auto;
+  font-size: 11px;
+  color: #f0f9ff;
 }
 
-.holo-island-btn:hover {
-  transform: scale(1.09);
-  background: rgba(0, 229, 255, 0.18);
-  border-color: rgba(0, 229, 255, 0.62);
-  color: #FFFFFF;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.38);
-}
-
-.holo-island-btn.mic-active {
-  background: rgba(0, 229, 255, 0.92);
-  color: #020B19;
-  border-color: #A5F3FF;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.72);
-}
-
-.holo-island-btn.active {
-  background: rgba(8, 124, 255, 0.22);
-  border-color: rgba(0, 229, 255, 0.58);
-  color: #00E5FF;
-}
-
-.holo-island-btn.power {
-  background: radial-gradient(circle at 30% 30%, rgba(255, 49, 91, 0.14), rgba(2, 11, 25, 0.65));
-  border-color: rgba(255, 49, 91, 0.28);
-  color: rgba(255, 92, 124, 0.92);
-}
-
-.holo-island-btn.power:hover {
-  transform: scale(1.09);
-  background: rgba(255, 49, 91, 0.22);
-  border-color: rgba(255, 49, 91, 0.72);
-  color: #FFFFFF;
-  box-shadow: 0 0 14px rgba(255, 49, 91, 0.44);
-}
-
-/* Expanded Floating Glass Drawer (Soft Flowing Divider & Chips) */
-.holo-island-drawer {
-  position: relative;
-  z-index: 2;
-  padding: 0 26px 15px 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.holo-island-divider {
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(0, 229, 255, 0.28) 25%,
-      rgba(165, 243, 255, 0.36) 50%,
-      rgba(8, 124, 255, 0.28) 75%,
-      transparent 100%);
-}
-
-.holo-island-chips-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-  overflow: hidden;
-  padding-top: 2px;
-}
-
-.holo-island-chip {
+.holo-orb-wave {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(8, 124, 255, 0.14);
-  border: 1px solid rgba(0, 229, 255, 0.24);
-  color: #A5F3FF;
-  font-size: 10.5px;
-  font-family: var(--holo-font-mono);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  gap: 2px;
+  height: 12px;
 }
 
-.holo-island-chip:hover {
-  transform: scale(1.04);
-  background: rgba(0, 229, 255, 0.2);
-  border-color: rgba(0, 229, 255, 0.6);
-  color: #FFFFFF;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.32);
+.holo-orb-wave-bar {
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #a5f3ff, #087cff);
+  transform-origin: center;
+  transform: scaleY(var(--bar-scale, 0.45));
+  transition: transform 0.08s ease;
 }
 
-.holo-island-chip.hud,
-.holo-island-chip.snap {
-  margin-left: auto;
-  border-color: rgba(165, 243, 255, 0.35);
+.holo-orb-wave.processing .holo-orb-wave-bar {
+  animation: orb-wave-process 0.95s ease-in-out var(--proc-delay, 0s) infinite;
 }
 
-.holo-island-chip.hud+.holo-island-chip.snap {
-  margin-left: 0;
+/* Compact Translucent Command Dock (only open when typing/right-clicking) */
+.holo-orb-drawer {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(306px, calc(100% - 20px));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  background: rgba(2, 11, 25, 0.82);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(2, 11, 25, 0.65), 0 0 18px rgba(0, 229, 255, 0.16);
+  z-index: 25;
+  animation: orb-whisper-in 0.2s ease-out;
 }
 
-.holo-floating-input-bar {
+.holo-orb-chips {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(4, 18, 38, 0.72);
-  border: 1px solid rgba(0, 229, 255, 0.22);
-  border-radius: 999px;
-  padding: 3px 5px 3px 10px;
-  box-shadow: inset 0 0 12px rgba(8, 124, 255, 0.12);
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
-.holo-floating-input {
+.holo-orb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(0, 140, 255, 0.12);
+  color: #a5f3ff;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.holo-orb-chip:hover {
+  background: rgba(0, 229, 255, 0.22);
+  border-color: #00e5ff;
+  color: #ffffff;
+}
+
+.holo-orb-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 11px;
+  border-radius: 999px;
+  background: rgba(4, 21, 46, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+}
+
+.holo-orb-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
-  color: #E6F8FF;
-  font-size: 11.5px;
   outline: none;
-  padding: 0 4px;
+  color: #eaf7ff;
+  font-size: 11.5px;
 }
 
-.holo-floating-input::placeholder {
+.holo-orb-input::placeholder {
   color: rgba(165, 243, 255, 0.45);
 }
 
-.holo-floating-send-btn {
-  width: 28px;
-  height: 28px;
+.holo-orb-send-btn {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #087CFF, #00E5FF);
   border: none;
-  color: #020B19;
+  background: rgba(0, 229, 255, 0.22);
+  color: #a5f3ff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background 0.16s ease, transform 0.16s ease;
 }
 
-.holo-floating-send-btn:hover {
-  transform: scale(1.08);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+.holo-orb-send-btn:hover {
+  background: rgba(0, 229, 255, 0.4);
+  color: #ffffff;
+  transform: scale(1.06);
 }
 
-.paused-animations .holo-island-shell * {
+.paused-animations .holo-orb-shell * {
   animation-play-state: paused !important;
 }
 
-@keyframes island-capsule-breathe {
-
-  0%,
-  100% {
-    opacity: 0.65;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes island-perimeter-flow {
-  0% {
-    stroke-dashoffset: 0;
-  }
-
-  100% {
-    stroke-dashoffset: -1000;
-  }
-}
-
-@keyframes island-wave-drift-a {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(-160px, 0, 0);
-  }
-}
-
-@keyframes island-wave-drift-b {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(-210px, 0, 0);
-  }
-}
-
-@keyframes island-wave-drift-c {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: translate3d(-128px, 0, 0);
-  }
-}
-
-@keyframes island-reactor-pulse {
-
-  0%,
-  100% {
+@keyframes orb-ring-pulse {
+  0%, 100% {
     transform: scale(0.96);
     opacity: 0.72;
   }
-
   50% {
-    transform: scale(1.06);
+    transform: scale(1.08);
     opacity: 1;
   }
 }
 
-@keyframes island-reactor-ripple {
-  0% {
-    transform: scale(0.88);
-    opacity: 0.75;
-  }
-
-  100% {
-    transform: scale(1.42);
+@keyframes orb-whisper-in {
+  from {
     opacity: 0;
+    transform: translate(-50%, 5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
 
-@keyframes island-wave-breathe {
-
-  0%,
-  100% {
-    transform: scaleY(calc(var(--bar-scale, 0.5) * 0.58));
-    opacity: 0.54;
-  }
-
-  50% {
-    transform: scaleY(calc(var(--bar-scale, 0.5) * 1.04));
-    opacity: 0.9;
-  }
-}
-
-@keyframes island-wave-process {
-
-  0%,
-  100% {
+@keyframes orb-wave-process {
+  0%, 100% {
     transform: scaleY(0.28);
-    opacity: 0.45;
+    opacity: 0.48;
   }
-
   50% {
-    transform: scaleY(0.92);
+    transform: scaleY(0.95);
     opacity: 1;
   }
 }
@@ -2357,7 +2027,7 @@ body:has(.holo-island-shell.desktop-native) {
   }
 
   .cyber-core-center {
-    width: 278px;
-    height: 295px;
+    width: 164px;
+    height: 164px;
   }
 }

@@ -48,7 +48,7 @@ function computeLocalTimeGreeting() {
 
 const AgentDashboardInner = () => {
   const aiCtx = useAIState();
-  const [viewMode, setViewMode] = useState('fullscreen');
+  const [viewMode, setViewMode] = useState('floating');
   const [activeNav, setActiveNav] = useState('home');
   const [isWindowHidden, setIsWindowHidden] = useState(
     typeof document !== 'undefined' ? document.hidden : false
@@ -82,6 +82,7 @@ const AgentDashboardInner = () => {
   const [speechSupported, setSpeechSupported] = useState(false);
   const [specBars, setSpecBars] = useState(CALM_SPEC_BARS);
   const [activeAnalyser, setActiveAnalyser] = useState(null);
+  const [subtitleState, setSubtitleState] = useState(null);
 
   // Holographic Drawers / Views
   const [isVoiceStudioOpen, setIsVoiceStudioOpen] = useState(false);
@@ -107,6 +108,9 @@ const AgentDashboardInner = () => {
   const hasInteractedRef = useRef(false);
   const hasGreetedRef = useRef(false);
   const lastGoalRef = useRef(null);
+  const lastSpokenTaskRef = useRef('');
+  const speakTextRef = useRef(null);
+  const subtitleTimerRef = useRef(null);
 
   // Pause CSS animations when window is minimized/hidden
   useEffect(() => {
@@ -348,8 +352,18 @@ const AgentDashboardInner = () => {
       if (eventData.event_type === 'task_update') {
         setLogs((prev) => [...prev.slice(-100), eventData]);
         setAgentState(eventData.state);
-        if (!eventData.details || eventData.details.mode !== 'companion') {
+        const isCompanionEvent = Boolean(eventData.details && eventData.details.mode === 'companion');
+        if (!isCompanionEvent) {
           setStatusMessage(eventData.message);
+          const isTerminalOrApproval = ['COMPLETED', 'FAILED', 'AWAITING_APPROVAL'].includes(eventData.state);
+          const dedupeKey = `${eventData.task_id}:${eventData.state}`;
+          if (isTerminalOrApproval && eventData.task_id && lastSpokenTaskRef.current !== dedupeKey) {
+            lastSpokenTaskRef.current = dedupeKey;
+            const spokenReply = (eventData.details && eventData.details.reply_speech) || eventData.message;
+            if (spokenReply && speakTextRef.current) {
+              speakTextRef.current(spokenReply, true);
+            }
+          }
         }
         if (eventData.task_id && !eventData.task_id.startsWith('chat_')) {
           TasksAPI.getTask(eventData.task_id)
@@ -365,6 +379,7 @@ const AgentDashboardInner = () => {
     return () => {
       clearInterval(stateInterval);
       clearInterval(healthInterval);
+      if (subtitleTimerRef.current) clearTimeout(subtitleTimerRef.current);
       ws.close();
       stopAudioPlayback();
     };
@@ -528,21 +543,80 @@ const AgentDashboardInner = () => {
     aiCtx.setVoicePreparing(false);
   };
 
+  const showSubtitle = (text, mode = 'subtitle', volumeInfo = null) => {
+    const cleanText = (text || '').trim();
+    if (!cleanText) return;
+    if (subtitleTimerRef.current) clearTimeout(subtitleTimerRef.current);
+    const readMs = Math.max(4500, Math.min(16000, cleanText.length * 60));
+    setSubtitleState({
+      text: cleanText,
+      mode,
+      volumePercent: volumeInfo?.volume_percent ?? null,
+      isMuted: Boolean(volumeInfo?.is_muted),
+      ts: Date.now(),
+    });
+    subtitleTimerRef.current = setTimeout(() => {
+      setSubtitleState(null);
+    }, readMs);
+  };
+
+  const speakText = async (text, interrupt = false) => {
+    const cleanText = (text || '').trim();
+    if (!cleanText) return;
+    if (interrupt) {
+      stopAudioPlayback();
+    }
+
+    // Volume-aware output: if Windows volume is muted or below threshold, show readable subtitles instead of speaking
+    let volumeInfo = null;
+    try {
+      volumeInfo = await VoiceAPI.getOutputMode();
+    } catch (e) {
+      volumeInfo = null;
+    }
+
+    if (volumeInfo && volumeInfo.output_mode === 'subtitle') {
+      setStatusMessage(cleanText);
+      showSubtitle(cleanText, 'subtitle', volumeInfo);
+      return;
+    }
+
+    showSubtitle(cleanText, 'caption', volumeInfo);
+    aiCtx.setVoicePreparing(true);
+    try {
+      const audioBlob = await VoiceAPI.synthesizeAudioBlob(cleanText);
+      if (audioBlob && audioBlob.size > 0) {
+        playSynthesizedAudio(audioBlob);
+      }
+    } catch (err) {
+      console.warn('Voice synthesis error:', err);
+      // Browser speech fallback only if backend synthesis request itself failed
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try {
+          if (interrupt) window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.onstart = () => setIsSpeaking(true);
+          utter.onend = () => setIsSpeaking(false);
+          utter.onerror = () => setIsSpeaking(false);
+          window.speechSynthesis.speak(utter);
+        } catch (se) {
+          console.warn('Browser speech fallback error:', se);
+        }
+      }
+    } finally {
+      aiCtx.setVoicePreparing(false);
+    }
+  };
+
+  speakTextRef.current = speakText;
+
   const handleSpeakStatus = async () => {
     if (isSpeaking) {
       stopAudioPlayback();
       return;
     }
     if (!statusMessage) return;
-    aiCtx.setVoicePreparing(true);
-    try {
-      const blob = await VoiceAPI.synthesizeAudioBlob(statusMessage);
-      if (blob && blob.size > 0) playSynthesizedAudio(blob);
-    } catch (e) {
-      console.warn('Speak error:', e);
-    } finally {
-      aiCtx.setVoicePreparing(false);
-    }
+    await speakText(statusMessage, false);
   };
 
   const handleExecuteGoal = async (goalText, source = 'text') => {
@@ -578,15 +652,7 @@ const AgentDashboardInner = () => {
       refreshCompanionData();
 
       if (res.reply_speech) {
-        aiCtx.setVoicePreparing(true);
-        try {
-          const audioBlob = await VoiceAPI.synthesizeAudioBlob(res.reply_speech);
-          if (audioBlob && audioBlob.size > 0) playSynthesizedAudio(audioBlob);
-        } catch (err) {
-          console.warn('Voice synthesis error:', err);
-        } finally {
-          aiCtx.setVoicePreparing(false);
-        }
+        await speakText(res.reply_speech, false);
       }
     } catch (e) {
       console.error('Goal submission error:', e);
@@ -692,6 +758,7 @@ const AgentDashboardInner = () => {
           onEmergencyStop={handleEmergencyStop}
           onSubmitCommand={(cmd) => handleExecuteGoal(cmd, 'text')}
           audioAnalyser={activeAnalyser}
+          subtitle={subtitleState}
         />
 
         <ApprovalDialog

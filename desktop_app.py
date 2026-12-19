@@ -41,16 +41,17 @@ if _dwmapi is not None and hasattr(_dwmapi, "DwmExtendFrameIntoClientArea"):
 _WINDOW_REF = None
 _PREV_WINDOW_STATE = None
 _PREV_BOUNDS = None
-_CURRENT_MODE = "fullscreen"
+_CURRENT_MODE = "floating"
 
-# Include 18px horizontal / 16px vertical transparent margin for anti-aliased outer cyan aura
-_ISLAND_COMPACT_W = 524
-_ISLAND_COMPACT_H = 100
-_ISLAND_COMPACT_RADIUS = 34
+# Pure borderless floating robot + 220x220 VolumetricEnergySphere atom orb
+# Extra padding prevents outer cyan glow, hovering radial arc, and multi-line subtitles from clipping
+_ISLAND_COMPACT_W = 328
+_ISLAND_COMPACT_H = 312
+_ISLAND_COMPACT_RADIUS = 156
 
-_ISLAND_EXPANDED_W = 544
-_ISLAND_EXPANDED_H = 188
-_ISLAND_EXPANDED_RADIUS = 38
+_ISLAND_EXPANDED_W = 348
+_ISLAND_EXPANDED_H = 376
+_ISLAND_EXPANDED_RADIUS = 156
 
 _NORMAL_MIN_W = 640
 _NORMAL_MIN_H = 480
@@ -216,11 +217,11 @@ def _compute_island_geometry(form, logical_w: int, logical_h: int, preserve_x: b
     if preserve_x and _CURRENT_MODE == "floating":
         center_x = form.Location.X + (form.Width // 2)
         x_phys = max(wa.X + 8, min(wa.X + wa.Width - phys_w - 8, center_x - (phys_w // 2)))
-        y_phys = max(wa.Y + 2, min(wa.Y + wa.Height - phys_h - 8, form.Location.Y))
+        y_phys = max(wa.Y + 4, min(wa.Y + wa.Height - phys_h - 8, form.Location.Y))
     else:
-        # Center directly below the top laptop webcam bezel (12px inner glow margin already buffers top)
-        x_phys = wa.X + (wa.Width - phys_w) // 2
-        y_phys = wa.Y + int(2 * scale)
+        # Float cleanly in the upper-right corner like a living desktop companion orb
+        x_phys = max(wa.X + 8, wa.X + wa.Width - phys_w - int(24 * scale))
+        y_phys = wa.Y + int(24 * scale)
 
     return scale, phys_w, phys_h, x_phys, y_phys
 
@@ -437,16 +438,36 @@ def main():
         title="B.U.G.G.Y. — Holographic AI Companion",
         url=url,
         js_api=bridge,
-        width=1280,
-        height=760,
-        min_size=(640, 480),
-        frameless=False,
+        width=_ISLAND_COMPACT_W,
+        height=_ISLAND_COMPACT_H,
+        min_size=(0, 0),
+        frameless=True,
+        on_top=True,
         easy_drag=False,
         shadow=False,
         transparent=True,
-        background_color="#020B18",
+        background_color="#000000",
     )
     _WINDOW_REF = window
+
+    def _on_shown():
+        try:
+            form = getattr(window, "native", None)
+            if form is None:
+                return
+            _apply_island_layout(
+                form,
+                _ISLAND_COMPACT_W,
+                _ISLAND_COMPACT_H,
+                _ISLAND_COMPACT_RADIUS,
+                preserve_x=False,
+            )
+        except Exception as exc:
+            print(f"Initial floating layout error: {exc}")
+
+    window.events.shown += lambda: threading.Thread(
+        target=lambda: _run_on_ui_thread(window, _on_shown), daemon=True
+    ).start()
     icon_path = os.path.abspath(os.path.join("frontend", "public", "buggy-icon.ico"))
     if os.path.exists(icon_path):
         webview.start(debug=False, icon=icon_path)

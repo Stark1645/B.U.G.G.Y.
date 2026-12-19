@@ -40,7 +40,54 @@ class AgentResponse(BaseModel):
     reply_speech: Optional[str] = None
     mode: str = "task"  # "companion" or "task"
     learned_memories: List[str] = Field(default_factory=list)
+    llm_provider: Optional[str] = None
+    llm_model: Optional[str] = None
+    is_offline_fallback: bool = False
     task: Optional[TaskRecord] = None
+
+
+class CompanionReplyOutput(BaseModel):
+    reply: str = Field(..., min_length=1)
+
+
+class ExtractedFact(BaseModel):
+    category: str
+    key: str
+    value: str
+
+
+class MemoryExtractionOutput(BaseModel):
+    facts: List[ExtractedFact] = Field(default_factory=list)
+
+
+class CompanionStreamRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+    source: str = "text"
+
+
+class LLMProviderInfo(BaseModel):
+    name: str
+    configured: bool
+    reachable: bool
+    model_loaded: bool
+    is_cloud: bool
+    fast_model: str
+    reasoning_model: str
+    available_models: List[str] = Field(default_factory=list)
+
+
+class LLMStatusResponse(BaseModel):
+    requested_provider: str
+    active_provider: str
+    llm_mode: str  # "cloud" | "local" | "offline"
+    llm_online: bool
+    cloud_enabled: bool
+    allow_fallback: bool
+    default_max_tokens: int
+    fast_model: str
+    reasoning_model: str
+    configured_providers: List[str] = Field(default_factory=list)
+    providers: List[LLMProviderInfo] = Field(default_factory=list)
 
 
 class SystemHealth(BaseModel):
@@ -48,6 +95,12 @@ class SystemHealth(BaseModel):
     ollama_online: bool
     ollama_model_loaded: bool
     model_name: str
+    llm_provider: str = "ollama"
+    llm_online: bool = False
+    llm_mode: str = "offline"
+    configured_providers: List[str] = Field(default_factory=list)
+    fast_model: Optional[str] = None
+    reasoning_model: Optional[str] = None
     active_tasks_count: int
     memory_records_count: int
     cpu_percent: float

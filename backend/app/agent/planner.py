@@ -1,6 +1,8 @@
+import re
 import logging
 from typing import Dict, Any, Optional
 from backend.app.schemas.task import TaskPlan, TaskStep, PermissionLevel
+from backend.app.security.permissions import ALLOWLISTED_APPLICATIONS
 from backend.app.intelligence.llm_client import llm_client
 from backend.app.intelligence.prompt_manager import get_planning_prompt
 from backend.app.tools.registry import tool_registry
@@ -49,67 +51,45 @@ class TaskPlanner:
                     approval_reason=response_json.get("approval_reason")
                 )
         except Exception as e:
-            logger.warning(f"LLM dynamic planning encountered an issue: {e}. Falling back to default plan.")
+            logger.warning(f"LLM dynamic planning encountered an issue: {e}.")
 
-        # Fallback safe plan
+        # Honest failure plan — NEVER silently substitute get_system_info for an unrelated goal!
         return TaskPlan(
             goal=clean_goal,
-            summary=f"Executing direct inquiry for boss: {clean_goal}",
-            estimated_steps=1,
-            steps=[
-                TaskStep(
-                    step_id=1,
-                    title="System Inspection",
-                    description="Gathering system environment metrics",
-                    tool_name="get_system_info",
-                    tool_args={},
-                    permission_level=PermissionLevel.LEVEL_1_AUTONOMOUS,
-                    verification_method="Immediate inspection from psutil."
-                )
-            ],
+            summary=(
+                f"I couldn't build an execution plan for '{clean_goal}' — "
+                "no LLM provider returned a valid tool plan and it didn't match a supported quick action."
+            ),
+            estimated_steps=0,
+            steps=[],
             requires_approval=False
         )
 
     def _get_deterministic_plan(self, goal: str, lower: str) -> Optional[TaskPlan]:
-        # Fast template: Open Notepad
-        if "notepad" in lower and any(v in lower for v in ["open", "launch", "start", "thira"]):
-            return TaskPlan(
-                goal=goal,
-                summary="Opening Notepad for you right away, boss.",
-                estimated_steps=1,
-                steps=[
-                    TaskStep(
-                        step_id=1,
-                        title="Launch Notepad",
-                        description="Launch Windows Notepad application",
-                        tool_name="open_application",
-                        tool_args={"app_name": "notepad"},
-                        permission_level=PermissionLevel.LEVEL_1_AUTONOMOUS,
-                        verification_method="Verify running process using psutil within 5 seconds."
+        # Dynamic fast-path for simple allowlisted Windows app launches (longest alias first)
+        if not re.search(r"\b(?:and|then)\b", lower) and any(
+            re.search(rf"\b{v}\b", lower) for v in ("open", "launch", "start", "thira", "podu")
+        ):
+            for alias in sorted(ALLOWLISTED_APPLICATIONS.keys(), key=len, reverse=True):
+                if re.search(rf"\b{re.escape(alias)}\b", lower):
+                    display = alias.title() if alias.islower() else alias
+                    return TaskPlan(
+                        goal=goal,
+                        summary=f"Opening {display} for you right away, boss.",
+                        estimated_steps=1,
+                        steps=[
+                            TaskStep(
+                                step_id=1,
+                                title=f"Launch {display}",
+                                description=f"Launch Windows application '{alias}'",
+                                tool_name="open_application",
+                                tool_args={"app_name": alias},
+                                permission_level=PermissionLevel.LEVEL_1_AUTONOMOUS,
+                                verification_method="Verify running process using psutil within 5 seconds."
+                            )
+                        ],
+                        requires_approval=False
                     )
-                ],
-                requires_approval=False
-            )
-
-        # Fast template: Calculator
-        if any(c in lower for c in ["calculator", "calc"]) and any(v in lower for v in ["open", "launch", "start"]):
-            return TaskPlan(
-                goal=goal,
-                summary="Launching Calculator at your service, boss.",
-                estimated_steps=1,
-                steps=[
-                    TaskStep(
-                        step_id=1,
-                        title="Launch Calculator",
-                        description="Launch Windows Calculator application",
-                        tool_name="open_application",
-                        tool_args={"app_name": "calc"},
-                        permission_level=PermissionLevel.LEVEL_1_AUTONOMOUS,
-                        verification_method="Verify running process using psutil within 5 seconds."
-                    )
-                ],
-                requires_approval=False
-            )
 
         # Fast template: Find Java projects
         if "java" in lower and any(f in lower for f in ["find", "search", "project", "thedu", "enga"]):

@@ -79,6 +79,10 @@ export const HealthAPI = {
     const res = await api.get('/health');
     return res.data;
   },
+  getLLMStatus: async () => {
+    const res = await api.get('/health/llm');
+    return res.data;
+  },
 };
 
 export const ToolsAPI = {
@@ -121,6 +125,37 @@ export const CompanionAPI = {
     const res = await api.get('/companion/profile');
     return res.data;
   },
+  streamReply: async (message, { source = 'text', onEvent, signal } = {}) => {
+    const res = await fetch(`${API_BASE}/companion/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, source }),
+      signal,
+    });
+    if (!res.ok || !res.body) {
+      throw new Error(`Stream request failed with HTTP ${res.status}`);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        try {
+          const event = JSON.parse(line.slice(5).trim());
+          if (onEvent) onEvent(event);
+        } catch (e) {
+          // Ignore malformed keep-alive or partial chunk
+        }
+      }
+    }
+  },
 };
 
 export const VoiceAPI = {
@@ -154,6 +189,10 @@ export const VoiceAPI = {
   },
   checkWakeWord: async (text) => {
     const res = await api.post('/voice/wake-check', { text });
+    return res.data;
+  },
+  getOutputMode: async () => {
+    const res = await api.get('/voice/output-mode');
     return res.data;
   },
 };

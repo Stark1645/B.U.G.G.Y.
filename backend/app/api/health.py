@@ -1,7 +1,7 @@
 import shutil
 import psutil
 from fastapi import APIRouter
-from backend.app.schemas.agent import SystemHealth
+from backend.app.schemas.agent import SystemHealth, LLMStatusResponse
 from backend.app.intelligence.llm_client import llm_client
 from backend.app.agent.task_manager import task_manager
 from backend.app.memory.memory_manager import memory_manager
@@ -20,16 +20,34 @@ def _disk_percent(drive: str) -> float:
 
 @router.get("", response_model=SystemHealth)
 async def get_system_health():
-    ollama_info = await llm_client.check_health()
+    llm_info = await llm_client.check_health()
     mem = psutil.virtual_memory()
     memories = await memory_manager.list_memories()
     batt = psutil.sensors_battery()
 
+    llm_online = bool(llm_info.get("llm_online", llm_info["online"]))
+    llm_mode = llm_info.get("llm_mode", "local" if llm_info["online"] else "offline")
+    llm_provider = llm_info.get("llm_provider", "ollama")
+    active_model = llm_info.get("active_model", settings.OLLAMA_MODEL)
+
+    if llm_online:
+        status_str = "healthy"
+    elif llm_info["online"]:
+        status_str = "degraded (model not loaded)"
+    else:
+        status_str = "degraded (llm offline)"
+
     return SystemHealth(
-        status="healthy" if ollama_info["online"] else "degraded (ollama offline)",
-        ollama_online=ollama_info["online"],
-        ollama_model_loaded=ollama_info["model_loaded"],
-        model_name=settings.OLLAMA_MODEL,
+        status=status_str,
+        ollama_online=llm_info["online"],
+        ollama_model_loaded=llm_info["model_loaded"],
+        model_name=active_model,
+        llm_provider=llm_provider,
+        llm_online=llm_online,
+        llm_mode=llm_mode,
+        configured_providers=llm_info.get("configured_providers", ["ollama"]),
+        fast_model=llm_info.get("fast_model"),
+        reasoning_model=llm_info.get("reasoning_model"),
         active_tasks_count=1 if task_manager.get_active_task() else 0,
         memory_records_count=len(memories),
         cpu_percent=round(psutil.cpu_percent(interval=None), 1),
@@ -41,3 +59,8 @@ async def get_system_health():
         battery_percent=int(batt.percent) if batt else None,
         battery_plugged=bool(batt.power_plugged) if batt else None,
     )
+
+
+@router.get("/llm", response_model=LLMStatusResponse)
+async def get_llm_status():
+    return await llm_client.get_provider_status()

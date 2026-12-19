@@ -3,6 +3,7 @@ import psutil
 from pathlib import Path
 from typing import Dict, Any, Tuple
 import logging
+from backend.app.security.permissions import ALLOWLISTED_APPLICATIONS, PROCESS_MATCH_HINTS
 
 logger = logging.getLogger("buggy.verifier")
 
@@ -21,18 +22,30 @@ class OutcomeVerifier:
         """
         try:
             if tool_name == "open_application":
-                app_name = tool_args.get("app_name", "").lower()
-                # Verify that a matching process exists in psutil
-                found = False
+                app_name = tool_args.get("app_name", "").lower().strip()
+                executable = ""
+                if isinstance(tool_output, dict):
+                    executable = str(tool_output.get("executable", "")).lower()
+                if not executable and app_name in ALLOWLISTED_APPLICATIONS:
+                    executable = ALLOWLISTED_APPLICATIONS[app_name].lower()
+
+                hints = PROCESS_MATCH_HINTS.get(
+                    executable,
+                    (executable.rstrip(":").split(".")[0], app_name.split(".")[0]),
+                )
+                hints = tuple(h for h in hints if h)
+
+                found_name = None
                 for p in psutil.process_iter(['name']):
                     try:
-                        if app_name.split(".")[0] in p.info['name'].lower():
-                            found = True
+                        p_name = (p.info['name'] or "").lower()
+                        if any(h in p_name for h in hints):
+                            found_name = p.info['name']
                             break
                     except (psutil.NoSuchProcess, psutil.AccessDenied):
                         continue
-                if found:
-                    return True, f"Verified that application '{app_name}' is actively running."
+                if found_name:
+                    return True, f"Verified that application '{app_name}' is actively running ({found_name})."
                 return False, f"Verification failed: Process for '{app_name}' is not running."
 
             elif tool_name == "safe_create_directory":
